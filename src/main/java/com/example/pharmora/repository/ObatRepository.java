@@ -1,4 +1,3 @@
-
 package com.example.pharmora.repository;
 
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -14,12 +13,14 @@ import java.util.Map;
 @Repository
 public class ObatRepository {
 
+    // Alias diberi tanda kutip supaya nama field JSON tetap PascalCase di PostgreSQL
     private static final String SELECT =
-        "SELECT o.IdObat, o.NamaObat, o.IdKategori, COALESCE(k.NamaKategori, o.IdKategori) AS NamaKategori, " +
-        "o.Stok, DATE_FORMAT(o.TanggalObatMasuk, '%d/%m/%Y') AS TglMasuk, " +
-        "DATE_FORMAT(o.TanggalObatKeluar, '%d/%m/%Y') AS TglKeluar, " +
-        "DATE_FORMAT(o.TanggalExpired, '%d/%m/%Y') AS TglExpired, " +
-        "DATE_FORMAT(o.TanggalExpired, '%Y-%m-%d') AS TglExpiredIso, o.Deskripsi " +
+        "SELECT o.IdObat AS \"IdObat\", o.NamaObat AS \"NamaObat\", o.IdKategori AS \"IdKategori\", " +
+        "COALESCE(k.NamaKategori, o.IdKategori) AS \"NamaKategori\", " +
+        "o.Stok AS \"Stok\", TO_CHAR(o.TanggalObatMasuk, 'DD/MM/YYYY') AS \"TglMasuk\", " +
+        "TO_CHAR(o.TanggalObatKeluar, 'DD/MM/YYYY') AS \"TglKeluar\", " +
+        "TO_CHAR(o.TanggalExpired, 'DD/MM/YYYY') AS \"TglExpired\", " +
+        "TO_CHAR(o.TanggalExpired, 'YYYY-MM-DD') AS \"TglExpiredIso\", o.Deskripsi AS \"Deskripsi\" " +
         "FROM obat o LEFT JOIN kategori k ON k.IdKategori = o.IdKategori ";
 
     private final JdbcTemplate jdbc;
@@ -38,7 +39,7 @@ public class ObatRepository {
     }
 
     public List<Map<String, Object>> daftarKategori() {
-        return jdbc.queryForList("SELECT IdKategori, NamaKategori FROM kategori ORDER BY IdKategori");
+        return jdbc.queryForList("SELECT IdKategori AS \"IdKategori\", NamaKategori AS \"NamaKategori\" FROM kategori ORDER BY IdKategori");
     }
 
     public boolean kategoriAda(String id) {
@@ -59,7 +60,7 @@ public class ObatRepository {
 
     public String buatIdBaru() {
         Integer t = jdbc.queryForObject(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdObat, 3) AS UNSIGNED)), 0) FROM obat",
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdObat, 3) AS INTEGER)), 0) FROM obat",
             Integer.class
         );
         return String.format("OB%03d", (t == null ? 0 : t) + 1);
