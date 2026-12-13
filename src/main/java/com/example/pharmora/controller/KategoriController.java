@@ -1,3 +1,4 @@
+
 package com.example.pharmora.controller;
 
 import com.example.pharmora.repository.KategoriRepository;
@@ -8,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.Map;
 
-@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/kategori")
 public class KategoriController {
@@ -56,7 +56,7 @@ public class KategoriController {
     // Mengubah nama kategori
     @PutMapping("/{id}")
     public ResponseEntity<?> ubah(
-            @PathVariable("id") String id,
+            @PathVariable String id,
             @RequestBody Map<String, String> data) {
 
         Map<String, Object> kategori = kategoriRepository.cari(id);
@@ -92,7 +92,7 @@ public class KategoriController {
 
     // Menghapus kategori
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> hapus(@PathVariable("id") String id) {
+    public ResponseEntity<?> hapus(@PathVariable String id) {
 
         Map<String, Object> kategori = kategoriRepository.cari(id);
 

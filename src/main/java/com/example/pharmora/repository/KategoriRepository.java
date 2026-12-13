@@ -17,32 +17,31 @@ public class KategoriRepository {
     }
 
     // Mengambil semua kategori beserta jumlah obat
-    // Alias diberi tanda kutip supaya nama field JSON tetap PascalCase di PostgreSQL
     public List<Map<String, Object>> daftar() {
-        return jdbc.queryForList(
-            "SELECT k.IdKategori AS \"IdKategori\", k.NamaKategori AS \"NamaKategori\", " +
-            "COALESCE(SUM(o.Stok), 0) AS \"JumlahObat\" " +
-            "FROM kategori k " +
-            "LEFT JOIN obat o ON o.IdKategori = k.IdKategori " +
-            "GROUP BY k.IdKategori, k.NamaKategori " +
-            "ORDER BY k.IdKategori"
+    return jdbc.queryForList(
+        "SELECT k.IdKategori AS \"IdKategori\", k.NamaKategori AS \"NamaKategori\", " +
+        "COALESCE(SUM(o.Stok), 0) AS \"JumlahObat\" " +
+        "FROM kategori k " +
+        "LEFT JOIN obat o ON o.IdKategori = k.IdKategori " +
+        "GROUP BY k.IdKategori, k.NamaKategori " +
+        "ORDER BY k.IdKategori"
         );
     }
 
     // Mencari kategori berdasarkan ID
     public Map<String, Object> cari(String id) {
-        List<Map<String, Object>> hasil = jdbc.queryForList(
-            "SELECT k.IdKategori AS \"IdKategori\", k.NamaKategori AS \"NamaKategori\", " +
-            "COALESCE(SUM(o.Stok), 0) AS \"JumlahObat\" " +
-            "FROM kategori k " +
-            "LEFT JOIN obat o ON o.IdKategori = k.IdKategori " +
-            "WHERE k.IdKategori = ? " +
-            "GROUP BY k.IdKategori, k.NamaKategori",
-            id
-        );
+    List<Map<String, Object>> hasil = jdbc.queryForList(
+        "SELECT k.IdKategori AS \"IdKategori\", k.NamaKategori AS \"NamaKategori\", " +
+        "COALESCE(SUM(o.Stok), 0) AS \"JumlahObat\" " +
+        "FROM kategori k " +
+        "LEFT JOIN obat o ON o.IdKategori = k.IdKategori " +
+        "WHERE k.IdKategori = ? " +
+        "GROUP BY k.IdKategori, k.NamaKategori",
+        id
+    );
 
-        return hasil.isEmpty() ? null : hasil.get(0);
-    }
+    return hasil.isEmpty() ? null : hasil.get(0);
+}
 
     // Memeriksa nama kategori
     public boolean namaAda(String nama, String kecualiId) {

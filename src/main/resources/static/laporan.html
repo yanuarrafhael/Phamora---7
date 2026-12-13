@@ -80,10 +80,10 @@
     </div>
 
     <div class="kartu-row">
-      <div class="stat"><div class="judul">Total Obat</div><div class="angka">125</div><div class="ket">+ 1 bulan lalu</div></div>
-      <div class="stat"><div class="judul">Stok menipis</div><div class="angka">9</div><div class="ket">Perlu Perhatian</div></div>
-      <div class="stat"><div class="judul">Stok menipis</div><div class="angka">5</div><div class="ket">Perlu Restok</div></div>
-      <div class="stat"><div class="judul">Total Resep</div><div class="angka">5</div><div class="ket">0 Belum Selesai</div></div>
+      <div class="stat"><div class="judul">Total Obat</div><div class="angka">-</div><div class="ket">+ 1 bulan lalu</div></div>
+      <div class="stat"><div class="judul">Stok menipis</div><div class="angka">-</div><div class="ket">Perlu Perhatian</div></div>
+      <div class="stat"><div class="judul">Stok menipis</div><div class="angka">-</div><div class="ket">Perlu Restok</div></div>
+      <div class="stat"><div class="judul">Total Resep</div><div class="angka">-</div><div class="ket">0 Belum Selesai</div></div>
     </div>
 
     <div class="tab-row">
@@ -105,48 +105,47 @@
 
 <script src="sidebar.js"></script>
 <script>
+const API = "http://localhost:8081/api";
 const DATA = {
-  stok: {
-    judul: "Data Stok Obat",
-    kolom: ["NO", "Nama Obat", "Kategori", "Stok", "Status", "Keterangan"],
-    lebar: [7, 29, 18, 11, 17, 18],
-    baris: [
-      ["Paracetamol 500mg", "Analgestik", 100, "Tersedia", "Obat bebas"],
-      ["Amosicllin 250mg", "Antibiotik", 30, "Tersedia", "Resep dokter"],
-      ["Ibuprofen 400mg", "Analgestik", 59, "Tersedia", "Resep dokter"],
-      ["Vitamin C 400mg", "Vitamin", 43, "Tersedia", "Suplemen"],
-      ["Cefixime 100mg", "Antibiotik", 0, "Habis", "Resep dokter"],
-      ["Metronidazole 250mg", "Antibiotik", 29, "Tersedia", "Resep dokter"],
-      ["Tetrasiklin 500mg", "Antibiotik", 55, "Tersedia", "Resep dokter"],
-      ["Cefadroxil 500mg", "Antibiotik", 28, "Tersedia", "Resep dokter"]
-    ]
-  },
-  supplier: {
-    judul: "Data Supplier",
-    kolom: ["NO", "Nama Supplier", "Alamat", "No HP", "Email"],
-    lebar: [7, 26, 15, 20, 32],
-    baris: [
-      ["PT Kimia Farma", "Jakarta", "081211112222", "order@kimiafarma-dist.co.id"],
-      ["PT Kalbe Medika", "Jakarta", "081233334444", "sales@kalbemedika.co.id"],
-      ["PT Combiphar Utama", "Depok", "081255556666", "cs@combiphar-utama.co.id"],
-      ["PT K-24 Indoensia", "Bekasi", "081234567899", "order@24-indonesia.co.id"],
-      ["PT Sanbe Farma", "Bandung", "081277778888", "cs@sanbe-farma.co.id"],
-      ["PT Bio Farma", "Bandung", "081234455667", "pesan@biofarma.co.id"]
-    ]
-  },
-  resep: {
-    judul: "Data Resep",
-    kolom: ["NO", "Nama Pasien", "Tanggal", "Status"],
-    lebar: [7, 38, 28, 27],
-    baris: [
-      ["Boy William", "2026-06-22", "Selesai"],
-      ["Siti Aisyah", "2026-06-22", "Selesai"],
-      ["Dewi Putri", "2026-10-19", "Belum"],
-      ["Hendra Gunawan", "2026-10-26", "Belum"],
-      ["Andi Saputra", "2026-10-26", "Belum"]
-    ]
-  }
+  stok:     { judul: "Data Stok Obat", kolom: ["NO", "Nama Obat", "Kategori", "Stok", "Status", "Keterangan"], lebar: [7, 29, 18, 11, 17, 18],
+              isi: ["NamaObat", "NamaKategori", "Stok", "Status", "Deskripsi"], baris: [] },
+  supplier: { judul: "Data Supplier", kolom: ["NO", "Nama Supplier", "Alamat", "No HP", "Email"], lebar: [7, 26, 15, 20, 32],
+              isi: ["NamaSupplier", "Alamat", "NoHP", "Email"], baris: [] },
+  resep:    { judul: "Data Resep", kolom: ["NO", "Nama Pasien", "Tanggal", "Status"], lebar: [7, 38, 28, 27],
+              isi: ["NamaPasien", "TglResep", "Status"], baris: [] }
 };
+
+const aman = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+async function ambil(path) {
+  const res = await fetch(API + path);
+  if (!res.ok) throw new Error(path + " gagal: " + res.status);
+  return res.json();
+}
+
+async function muat() {
+  const tombolPdf = document.getElementById("btnPdf");
+  tombolPdf.disabled = true;
+  try {
+    const r = await ambil("/dashboard/summary");
+    const kartu = [["Total Obat", r.totalObat, r.catatanTotalObat], ["Stok menipis", r.stokMenipis, r.catatanStokMenipis],
+                   ["Mau Kadaluwarsa", r.mauKadaluwarsa, r.catatanKadaluwarsa], ["Total Resep", r.totalResep, r.catatanResep]];
+    document.querySelectorAll(".stat").forEach((el, i) => {
+      el.querySelector(".judul").textContent = kartu[i][0];
+      el.querySelector(".angka").textContent = kartu[i][1];
+      el.querySelector(".ket").textContent = kartu[i][2];
+    });
+    for (const [nama, d] of Object.entries(DATA)) {
+      const data = await ambil("/laporan/" + nama);
+      d.baris = data.map(o => d.isi.map(k => o[k] ?? "-"));
+    }
+    tombolPdf.disabled = false;
+  } catch (e) {
+    console.error(e);
+    alert("Gagal memuat laporan. Cek terminal server.");
+  }
+  pilih("stok", document.querySelector(".tab"));
+}
 
 function pilih(nama, tombol) {
   document.querySelectorAll(".tab").forEach(t => t.classList.remove("aktif"));
@@ -156,7 +155,7 @@ function pilih(nama, tombol) {
     "<tr>" + d.kolom.map((k, i) => `<th style="width:${d.lebar[i]}%">${k}</th>`).join("") + "</tr>";
   document.getElementById("isi").innerHTML = d.baris.map((b, i) =>
     "<tr><td>" + (i + 1) + "</td>" +
-    b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${c}</td>`).join("") + "</tr>").join("");
+    b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${aman(c)}</td>`).join("") + "</tr>").join("");
 }
 
 function unduhPDF() {
@@ -258,7 +257,7 @@ function cetakBrowser() {
   ]);
   const tabel = (kolom, baris) =>
     "<table><thead><tr>" + kolom.map(k => `<th>${k}</th>`).join("") + "</tr></thead><tbody>" +
-    baris.map(b => "<tr>" + b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${c}</td>`).join("") + "</tr>").join("") +
+    baris.map(b => "<tr>" + b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${aman(c)}</td>`).join("") + "</tr>").join("") +
     "</tbody></table>";
 
   let html = "<h1>Laporan Pharmora</h1><p>Pantau stok dan transaksi obat dalam satu tempat.</p><p>Dicetak: " + tgl + "</p>";
@@ -270,7 +269,7 @@ function cetakBrowser() {
   window.print();
 }
 
-pilih("stok", document.querySelector(".tab.aktif"));
+muat();
 </script>
 </body>
 </html>
