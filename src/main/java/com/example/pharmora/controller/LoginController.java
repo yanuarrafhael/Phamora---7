@@ -61,7 +61,7 @@ public class LoginController {
         }
 
         model.addAttribute("admin", admin);
-        return "dashboard";
+        return "redirect:/dashboard.html";
     }
 
     // Logout: hapus session
