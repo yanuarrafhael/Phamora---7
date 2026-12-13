@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="id" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verifikasi OTP - Pharmora</title>
+
+    <script>
+        // Terapkan tema sebelum halaman digambar, supaya tidak berkedip putih
+        try {
+            if (localStorage.getItem("tema") === "dark") {
+                document.documentElement.setAttribute("data-theme", "dark");
+            }
+        } catch (e) {}
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/login.css}">
+</head>
+<body>
+<div class="otp-halaman">
+    <div class="otp-wrap">
+
+        <h2 class="judul">Verifikasi OTP</h2>
+        <p class="subjudul otp-sub">Ketik kode verifikasi yang telah dikirim ke alamat email Anda.</p>
+        <p class="otp-email" th:text="${email}">email@contoh.com</p>
+
+        <!-- Pesan error / sukses -->
+        <div class="error" th:if="${error}" th:text="${error}"></div>
+        <div class="sukses" th:if="${sukses}" th:text="${sukses}"></div>
+
+        <!-- Form verifikasi: 5 kotak digabung jadi satu nilai "otp" oleh JavaScript -->
+        <form th:action="@{/verifikasi-otp}" method="post" id="formOtp">
+            <div class="otp-kotak">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit 1">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit 2">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit 3">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit 4">
+                <input type="text" maxlength="1" inputmode="numeric" autocomplete="off" aria-label="Digit 5">
+            </div>
+            <input type="hidden" name="otp" id="otpGabung">
+
+            <button type="submit" class="tombol-login">Verifikasi</button>
+        </form>
+
+        <!-- Hitung mundur, berubah jadi tombol kirim ulang setelah selesai -->
+        <p class="otp-timer" id="blokTimer">Kirim ulang kode dalam <b id="waktu">00:30</b></p>
+
+        <form th:action="@{/verifikasi-otp/kirim-ulang}" method="post" id="formKirim" style="display:none;">
+            <button type="submit" class="link-kirim">Kirim ulang kode</button>
+        </form>
+
+        <a th:href="@{/login}" class="kembali">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>
+            Kembali ke login
+        </a>
+
+        <!-- Klik logo untuk ganti tema gelap/terang -->
+        <div id="logoTema" class="logo-tema" title="Klik untuk ganti tema">
+            <img th:src="@{/images/logo-icon.png}" alt="Ganti tema" class="logo-terang">
+            <img th:src="@{/images/logo-gelap.png}" alt="Ganti tema" class="logo-gelap">
+        </div>
+
+    </div>
+</div>
+
+<script>
+    // ===== 1. Ganti tema gelap/terang =====
+    const root = document.documentElement;       // tag <html>
+
+    if (localStorage.getItem("tema") === "dark") {
+        root.setAttribute("data-theme", "dark");
+    }
+
+    document.addEventListener("click", function (e) {
+        if (!e.target.closest("#logoTema")) {
+            return;   // yang diklik bukan logo, abaikan
+        }
+
+        if (root.getAttribute("data-theme") === "dark") {
+            root.removeAttribute("data-theme");
+            localStorage.setItem("tema", "light");
+        } else {
+            root.setAttribute("data-theme", "dark");
+            localStorage.setItem("tema", "dark");
+        }
+    });
+
+    // ===== 2. Lima kotak OTP =====
+    const kotak = document.querySelectorAll(".otp-kotak input");
+    kotak[0].focus();   // kursor langsung di kotak pertama
+
+    kotak.forEach(function (k, i) {
+
+        // Saat mengetik: hanya angka, lalu pindah ke kotak berikutnya
+        k.addEventListener("input", function () {
+            k.value = k.value.replace(/\D/g, "");
+            if (k.value && i < kotak.length - 1) {
+                kotak[i + 1].focus();
+            }
+        });
+
+        // Backspace di kotak kosong: pindah ke kotak sebelumnya
+        k.addEventListener("keydown", function (e) {
+            if (e.key === "Backspace" && !k.value && i > 0) {
+                kotak[i - 1].focus();
+            }
+        });
+
+        // Tempel (paste) kode: isi semua kotak sekaligus
+        k.addEventListener("paste", function (e) {
+            e.preventDefault();
+            const teks = (e.clipboardData.getData("text") || "")
+                .replace(/\D/g, "")
+                .slice(0, kotak.length);
+
+            teks.split("").forEach(function (angka, j) {
+                kotak[j].value = angka;
+            });
+
+            kotak[Math.min(teks.length, kotak.length - 1)].focus();
+        });
+    });
+
+    // Saat form dikirim: gabungkan 5 kotak jadi satu kode
+    document.getElementById("formOtp").addEventListener("submit", function (e) {
+        let kode = "";
+        kotak.forEach(function (k) { kode += k.value; });
+
+        // Kalau belum lengkap 5 digit, jangan dikirim dulu
+        if (kode.length < kotak.length) {
+            e.preventDefault();
+            for (let i = 0; i < kotak.length; i++) {
+                if (!kotak[i].value) { kotak[i].focus(); break; }
+            }
+            return;
+        }
+
+        document.getElementById("otpGabung").value = kode;
+    });
+
+    // ===== 3. Hitung mundur 30 detik =====
+    let sisa = 30;
+    const teksWaktu = document.getElementById("waktu");
+    const blokTimer = document.getElementById("blokTimer");
+    const formKirim = document.getElementById("formKirim");
+
+    function tampilkanWaktu() {
+        const menit = String(Math.floor(sisa / 60)).padStart(2, "0");
+        const detik = String(sisa % 60).padStart(2, "0");
+        teksWaktu.textContent = menit + ":" + detik;
+    }
+
+    tampilkanWaktu();
+
+    const hitung = setInterval(function () {
+        sisa--;
+        if (sisa <= 0) {
+            clearInterval(hitung);
+            blokTimer.style.display = "none";   // sembunyikan hitung mundur
+            formKirim.style.display = "block";  // tampilkan tombol kirim ulang
+        } else {
+            tampilkanWaktu();
+        }
+    }, 1000);
+</script>
+</body>
+</html>
