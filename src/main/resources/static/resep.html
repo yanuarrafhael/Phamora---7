@@ -203,7 +203,7 @@ const IKON_SILANG = `
           stroke-linecap="square"/>
   </svg>`;
 
-// ===== Dropdown Status =====
+// dropdown status 
 let statusDipilih = "";
 const dropdown = document.getElementById("dropStatus");
 const dropTeks = document.getElementById("dropTeks");
@@ -231,7 +231,7 @@ function resetStatus() {
   dropTeks.textContent = "Pilih Status";
 }
 
-// ===== Data obat =====
+// tabel data obat
 async function muatObat() {
   const tbody = document.getElementById("isiObat");
   try {
@@ -263,13 +263,13 @@ async function simpan() {
     }))
   };
 
-  // 1. Cek kolom utama kosong dulu
+  // cek kolom
   if (!data.nama || !data.tglResep || !data.status) {
     tampilPopup("Lengkapi Data Terlebih Dahulu", false);
     return;
   }
 
-  // 2. Kirim ke backend Java
+  // konke back end java
   try {
     const res = await fetch(API, {
       method: "POST",
@@ -306,7 +306,6 @@ function tutupPopup() {
 }
 
 muatObat();
-document.documentElement.setAttribute("data-tema", "gelap")
 </script>
 </body>
 </html>

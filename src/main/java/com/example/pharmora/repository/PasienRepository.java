@@ -13,7 +13,8 @@ import java.util.Map;
 public class PasienRepository {
 
     private static final String KOLOM =
-        "IdPasien, NamaPasien, DATE_FORMAT(TglLahir, '%Y-%m-%d') AS TglLahir, JenisKelamin, Alamat, NoHP";
+        "IdPasien AS \"IdPasien\", NamaPasien AS \"NamaPasien\", TO_CHAR(TglLahir, 'YYYY-MM-DD') AS \"TglLahir\", " +
+        "JenisKelamin AS \"JenisKelamin\", Alamat AS \"Alamat\", NoHP AS \"NoHP\"";
 
     private final JdbcTemplate jdbc;
 
@@ -47,7 +48,7 @@ public class PasienRepository {
 
     public String buatIdBaru() {
         Integer terakhir = jdbc.queryForObject(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdPasien, 3) AS UNSIGNED)), 0) FROM pasien",
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdPasien, 3) AS INTEGER)), 0) FROM pasien",
             Integer.class);
         return String.format("PS%03d", (terakhir == null ? 0 : terakhir) + 1);
     }

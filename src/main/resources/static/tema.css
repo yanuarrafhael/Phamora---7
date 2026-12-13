@@ -1,13 +1,12 @@
 html[data-tema="gelap"] { color-scheme: dark; }
 
-/* ===== UMUM (semua halaman) ===== */
+/* tema gelap */
 html[data-tema="gelap"],
 html[data-tema="gelap"] body { background: #0B1F1D; }
-/* sidebar tidak ditimpa, tetap hijau tua */
 
 html[data-tema="gelap"] .sapaan { color: #E6F8F5; }
 
-/* ===== KOLOM PENCARIAN (semua halaman): hijau tua ===== */
+/* kolom cari */
 html[data-tema="gelap"] :has(> input[placeholder*="Cari"]),
 html[data-tema="gelap"] :has(> input[placeholder*="cari"]),
 html[data-tema="gelap"] :has(> input[placeholder*="Pencarian"]) {
@@ -28,14 +27,14 @@ html[data-tema="gelap"] input[placeholder*="Pencarian"]::placeholder {
   color: #BFE9E3;
 }
 
-/* Ikon kaca pembesar dan lonceng jadi putih */
+/* ikon lonceng */
 html[data-tema="gelap"] :has(> input[placeholder*="Cari"]) svg,
 html[data-tema="gelap"] :has(> input[placeholder*="cari"]) svg,
 html[data-tema="gelap"] :has(> input[placeholder*="Pencarian"]) svg {
   stroke: #FFFFFF;
 }
 
-/* ===== HALAMAN SUPPLIER & RESEP (panel .kartu) ===== */
+/* tema gelap buat menu supplier, obat, pasien, resep */
 html[data-tema="gelap"] .kartu { background: #00907F; }
 html[data-tema="gelap"] .kartu h1 { color: #E6F8F5; }
 
@@ -46,7 +45,6 @@ html[data-tema="gelap"] .kartu .cari input { flex: 1; width: auto; color: #FFFFF
 html[data-tema="gelap"] .kartu .cari input::placeholder { color: #8FB5AF; }
 html[data-tema="gelap"] .kartu .cari svg { stroke: #FFFFFF; }
 
-/* Header tabel hijau tua, baris putih */
 html[data-tema="gelap"] .kartu th {
   background: #006B63;
   color: #FFFFFF;
@@ -59,7 +57,7 @@ html[data-tema="gelap"] .kartu td {
 }
 html[data-tema="gelap"] .kartu tbody tr:hover td { background: #F1FBF9; }
 
-/* ===== TOMBOL HALAMAN (pagination): mint, teks hijau tua ===== */
+/* tombol tambah halaman */
 html[data-tema="gelap"] .halaman button {
   background: #E6F8F5;
   border: 1px solid #E6F8F5;
@@ -74,7 +72,7 @@ html[data-tema="gelap"] .halaman button:hover {
 html[data-tema="gelap"] .halaman button svg { stroke: #006B63; }
 html[data-tema="gelap"] .halaman button:hover svg { stroke: #FFFFFF; }
 
-/* ===== LAPORAN: judul, tombol Unduh PDF, tab ===== */
+/* laporan tema gelap untuk button unduh pdf */
 html[data-tema="gelap"] .atas h1,
 html[data-tema="gelap"] .atas p { color: #E6F8F5; }
 
@@ -103,7 +101,7 @@ html[data-tema="gelap"] .tab.aktif {
   border-color: #20BFA9;
 }
 
-/* ===== DASHBOARD & LAPORAN: kartu statistik ===== */
+/* karti row dashboard dan laporan */
 html[data-tema="gelap"] .stat { background: #006B63; border-color: #E6F8F5; }
 html[data-tema="gelap"] .stat .judul,
 html[data-tema="gelap"] .stat .angka,
@@ -114,18 +112,18 @@ html[data-tema="gelap"] .kartu-row .stat:nth-child(2) .ket,
 html[data-tema="gelap"] .kartu-row .stat:nth-child(3) .judul,
 html[data-tema="gelap"] .kartu-row .stat:nth-child(3) .ket { color: #FFB27A; }
 
-/* ===== DASHBOARD & LAPORAN: panel tabel ===== */
+/* tabel dashboard dan laporan */
 html[data-tema="gelap"] .panel { background: #00907F; border-radius: 0; }
 html[data-tema="gelap"] .panel th { background: #006B63; color: #FFFFFF; border-bottom-color: #00907F; }
 html[data-tema="gelap"] .panel td { background: #FFFFFF; color: #00907F; border-bottom-color: #777; }
 html[data-tema="gelap"] .panel tbody tr:hover td { background: #F1FBF9; }
 
-/* Status di tabel (samakan nama class dengan CSS mode terang) */
+/* status pada tabel */
 html[data-tema="gelap"] .panel td.mau-kedaluwarsa { color: #F57C20; }
 html[data-tema="gelap"] .panel td.kedaluwarsa,
 html[data-tema="gelap"] .panel td.habis { color: #C0392B; }
 
-/* ===== HALAMAN KATEGORI ===== */
+/* tema gelap kategori */
 html[data-tema="gelap"] body:has(input[placeholder*="Kategori"]) :is(.kartu, .panel, .kotak, .wrap, .tabel-wrap) {
   background: #006B63;
   border: 1px solid #20BFA9;
@@ -182,7 +180,7 @@ html[data-tema="gelap"] body:has(input[placeholder*="Kategori"]) a[href*="katego
   color: #FFFFFF;
 }
 
-/* ===== KOLOM CARI SUPPLIER & RESEP: hitam, rounded, garis tepi tosca (paling bawah) ===== */
+/* tema gelap kolom pencarian di menu supplier, obat, pasien, resep */
 html[data-tema="gelap"] body:has(input[placeholder*="upplier"]) .kartu .cari,
 html[data-tema="gelap"] body:has(input[placeholder*="Pasien"]) .kartu .cari {
   background: #1E1E1E;
@@ -193,14 +191,14 @@ html[data-tema="gelap"] body:has(input[placeholder*="Pasien"]) .kartu .cari {
   padding: 0 16px;
   margin: 20px 0 30px;
 }
-/* ===== HALAMAN FORM (obat, supplier, resep, pasien): mode gelap ===== */
+/* tema gelap form */
 html[data-tema="gelap"] body:has(button.simpan) { background: #0B1F1D; }
 
-/* Tautan Kembali */
+/* tombol kembali */
 html[data-tema="gelap"] body:has(button.simpan) .kembali { color: #20BFA9; }
 html[data-tema="gelap"] body:has(button.simpan) .kembali:hover { color: #E6F8F5; }
 
-/* Judul & label */
+/* label */
 html[data-tema="gelap"] body:has(button.simpan) h1,
 html[data-tema="gelap"] body:has(button.simpan) label { color: #0A8F80; }
 
@@ -215,7 +213,7 @@ html[data-tema="gelap"] body:has(button.simpan) textarea::placeholder {
   color: #20BFA9 !important;
 }
 
-/* Dropdown kategori (khusus form obat) */
+/* dropdown kategori (khusus form obat) */
 html[data-tema="gelap"] body:has(button.simpan) .dropdown-kotak {
   background: #006B63;
   color: #20BFA9;
@@ -230,7 +228,7 @@ html[data-tema="gelap"] body:has(button.simpan) .pilihan { color: #E6F8F5; }
 html[data-tema="gelap"] body:has(button.simpan) .pilihan:hover { background: #007A71; }
 html[data-tema="gelap"] body:has(button.simpan) .dropdown-daftar::-webkit-scrollbar-thumb { background: #20BFA9; }
 
-/* Tombol: Batal hijau tua, Simpan mint (sesuai desain) */
+/* tombol simpan dan batal tema gelap  */
 html[data-tema="gelap"] body:has(button.simpan) .batal {
   background: #006B63;
   color: #20BFA9;
@@ -246,19 +244,26 @@ html[data-tema="gelap"] body:has(button.simpan) .simpan:hover {
 }
 
 /* Popup */
-/* ===== POPUP (semua halaman, mode gelap) ===== */
+/* */
 html[data-tema="gelap"] #popup {
   background: #006B63;
   color: #FFFFFF;
 }
 html[data-tema="gelap"] #pesan { color: #FFFFFF; }
 
-/* Lingkaran ikon centang / silang: mint, simbol hijau tua */
+/* ikon benar & salah */
 html[data-tema="gelap"] #popup .ikon { background: #E6F8F5; }
 html[data-tema="gelap"] #popup .ikon svg path { stroke: #006B63; }
 
-/* Ikon tempat sampah (hapus): tanpa lingkaran, garis mint */
+/* ikon hapus */
 html[data-tema="gelap"] #popup .ikon.polos { background: transparent; }
 html[data-tema="gelap"] #popup .ikon.polos svg path,
 html[data-tema="gelap"] #popup .ikon.polos svg rect { stroke: #E6F8F5; }
 html[data-tema="gelap"] body:has(button.simpan) #pesan { color: #E6F8F5; }
+
+/* header tabel obat di form (tema gelap) */
+html[data-tema="gelap"] body:has(button.simpan) th {
+  background: #006B63;   /* hijau tua */
+  color: #E6F8F5;        /* mint */
+  border-bottom: 2px solid #20BFA9;
+}

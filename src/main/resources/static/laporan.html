@@ -7,6 +7,9 @@
 <link rel="stylesheet" href="sidebar.css">
 <link rel="stylesheet" href="tema.css">
 <script src="tema.js"></script>
+<!-- Library PDF -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <style>
   :root { --bg: #E6F8F5; --hijau-tua: #006B63; --tosca: #20BFA9; --putih: #FFFFFF; }
   * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
@@ -24,6 +27,7 @@
          border: 1px solid var(--tosca); border-radius: 19px; font-size: 14px; font-weight: 600; cursor: pointer;
          transition: background 200ms ease-out, color 200ms ease-out; }
   .pdf:hover { background: var(--tosca); color: var(--putih); }
+  .pdf:disabled { opacity: .6; cursor: wait; }
 
   .kartu-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 33px; margin-top: 30px; }
   .stat { height: 143px; background: var(--putih); border: 3px solid #000; border-radius: 22px; padding: 20px 22px; }
@@ -43,6 +47,23 @@
   tbody tr { transition: background 200ms ease-out; }
   tbody tr:hover { background: #f1fbf9; }
   .habis { color: #c0392b; }
+
+  #laporanCetak { display: none; }
+  @page { size: A4; margin: 15mm; }
+  @media print {
+    body { zoom: 1; background: #fff; }
+    .layout { display: none !important; }
+    #laporanCetak { display: block; color: #000; }
+    #laporanCetak h1 { font-size: 22px; color: #006B63; margin: 0 0 4px; }
+    #laporanCetak h2 { font-size: 15px; color: #006B63; margin: 22px 0 6px; }
+    #laporanCetak p { font-size: 11px; margin: 0 0 4px; }
+    #laporanCetak table { width: 100%; border-collapse: collapse; page-break-inside: auto; }
+    #laporanCetak tr { page-break-inside: avoid; }
+    #laporanCetak th { background: #20BFA9 !important; color: #fff !important; font-size: 11px; height: auto; padding: 6px; border: 1px solid #777;
+                       -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #laporanCetak td { font-size: 11px; height: auto; padding: 6px; border: 1px solid #777; color: #000; }
+    #laporanCetak td.habis { color: #c0392b; font-weight: 600; }
+  }
 </style>
 </head>
 <body>
@@ -55,7 +76,7 @@
         <h1>Laporan</h1>
         <p>Pantau stok dan transaksi obat dalam satu tempat.</p>
       </div>
-      <button class="pdf">Unduh PDF</button>
+      <button class="pdf" id="btnPdf" onclick="unduhPDF()">Unduh PDF</button>
     </div>
 
     <div class="kartu-row">
@@ -80,10 +101,13 @@
   </main>
 </div>
 
+<div id="laporanCetak"></div>
+
 <script src="sidebar.js"></script>
 <script>
 const DATA = {
   stok: {
+    judul: "Data Stok Obat",
     kolom: ["NO", "Nama Obat", "Kategori", "Stok", "Status", "Keterangan"],
     lebar: [7, 29, 18, 11, 17, 18],
     baris: [
@@ -98,6 +122,7 @@ const DATA = {
     ]
   },
   supplier: {
+    judul: "Data Supplier",
     kolom: ["NO", "Nama Supplier", "Alamat", "No HP", "Email"],
     lebar: [7, 26, 15, 20, 32],
     baris: [
@@ -110,6 +135,7 @@ const DATA = {
     ]
   },
   resep: {
+    judul: "Data Resep",
     kolom: ["NO", "Nama Pasien", "Tanggal", "Status"],
     lebar: [7, 38, 28, 27],
     baris: [
@@ -131,6 +157,117 @@ function pilih(nama, tombol) {
   document.getElementById("isi").innerHTML = d.baris.map((b, i) =>
     "<tr><td>" + (i + 1) + "</td>" +
     b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${c}</td>`).join("") + "</tr>").join("");
+}
+
+function unduhPDF() {
+  if (!window.jspdf || !window.jspdf.jsPDF) {
+    console.warn("jsPDF tidak termuat, memakai cetak browser.");
+    cetakBrowser();
+    return;
+  }
+  const btn = document.getElementById("btnPdf");
+  btn.disabled = true;
+
+  try {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "pt", format: "a4" });
+    const hijau = [0, 107, 99];
+    const tosca = [32, 191, 169];
+    const margin = 40;
+
+    // Judul
+    const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(20);
+    doc.setTextColor(...hijau);
+    doc.text("Laporan Pharmora", margin, 50);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(10);
+    doc.setTextColor(80);
+    doc.text("Pantau stok dan transaksi obat dalam satu tempat.", margin, 68);
+    doc.text("Dicetak: " + tgl, margin, 82);
+
+    // Ringkasan (diambil dari kartu statistik di halaman)
+    const ringkasan = [...document.querySelectorAll(".stat")].map(s => [
+      s.querySelector(".judul").textContent.trim(),
+      s.querySelector(".angka").textContent.trim(),
+      s.querySelector(".ket").textContent.trim()
+    ]);
+    doc.autoTable({
+      startY: 98,
+      head: [["Ringkasan", "Jumlah", "Keterangan"]],
+      body: ringkasan,
+      theme: "grid",
+      headStyles: { fillColor: hijau, textColor: 255 },
+      styles: { fontSize: 10, cellPadding: 5 },
+      margin: { left: margin, right: margin }
+    });
+
+    // Tabel stok, supplier, resep
+    Object.values(DATA).forEach(d => {
+      let y = doc.lastAutoTable.finalY + 28;
+      if (y > 740) { doc.addPage(); y = 50; }
+
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(13);
+      doc.setTextColor(...hijau);
+      doc.text(d.judul, margin, y);
+
+      doc.autoTable({
+        startY: y + 8,
+        head: [d.kolom],
+        body: d.baris.map((b, i) => [i + 1, ...b]),
+        theme: "striped",
+        headStyles: { fillColor: tosca, textColor: 255 },
+        styles: { fontSize: 9, cellPadding: 5 },
+        margin: { left: margin, right: margin },
+        didParseCell: (h) => {
+          if (h.section === "body" && h.cell.raw === "Habis") {
+            h.cell.styles.textColor = [192, 57, 43];
+            h.cell.styles.fontStyle = "bold";
+          }
+        }
+      });
+    });
+
+    // Nomor halaman
+    const total = doc.getNumberOfPages();
+    for (let i = 1; i <= total; i++) {
+      doc.setPage(i);
+      doc.setFontSize(9);
+      doc.setTextColor(120);
+      doc.text("Halaman " + i + " dari " + total, doc.internal.pageSize.getWidth() - margin, 820, { align: "right" });
+    }
+
+    doc.save("laporan-pharmora.pdf");
+  } catch (e) {
+    console.error(e);
+    cetakBrowser();
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// Cadangan: buka dialog cetak browser (pilih "Simpan sebagai PDF")
+function cetakBrowser() {
+  const tgl = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const ringkasan = [...document.querySelectorAll(".stat")].map(s => [
+    s.querySelector(".judul").textContent.trim(),
+    s.querySelector(".angka").textContent.trim(),
+    s.querySelector(".ket").textContent.trim()
+  ]);
+  const tabel = (kolom, baris) =>
+    "<table><thead><tr>" + kolom.map(k => `<th>${k}</th>`).join("") + "</tr></thead><tbody>" +
+    baris.map(b => "<tr>" + b.map(c => `<td class="${c === "Habis" ? "habis" : ""}">${c}</td>`).join("") + "</tr>").join("") +
+    "</tbody></table>";
+
+  let html = "<h1>Laporan Pharmora</h1><p>Pantau stok dan transaksi obat dalam satu tempat.</p><p>Dicetak: " + tgl + "</p>";
+  html += "<h2>Ringkasan</h2>" + tabel(["Ringkasan", "Jumlah", "Keterangan"], ringkasan);
+  Object.values(DATA).forEach(d => {
+    html += "<h2>" + d.judul + "</h2>" + tabel(d.kolom, d.baris.map((b, i) => [i + 1, ...b]));
+  });
+  document.getElementById("laporanCetak").innerHTML = html;
+  window.print();
 }
 
 pilih("stok", document.querySelector(".tab.aktif"));

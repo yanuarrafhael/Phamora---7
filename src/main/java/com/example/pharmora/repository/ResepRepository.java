@@ -19,7 +19,7 @@ public class ResepRepository {
     }
 
     public List<Map<String, Object>> daftarObat() {
-        return jdbc.queryForList("SELECT IdObat, NamaObat, Stok FROM obat ORDER BY IdObat");
+        return jdbc.queryForList("SELECT IdObat AS \"IdObat\", NamaObat AS \"NamaObat\", Stok AS \"Stok\" FROM obat ORDER BY IdObat");
     }
 
     public String cariIdPasien(String nama) {
@@ -38,7 +38,7 @@ public class ResepRepository {
 
     public String buatIdBaru() {
         Integer terakhir = jdbc.queryForObject(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdResep, 3) AS UNSIGNED)), 0) FROM resep",
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdResep, 3) AS INTEGER)), 0) FROM resep",
             Integer.class);
         return String.format("RS%03d", (terakhir == null ? 0 : terakhir) + 1);
     }
@@ -57,21 +57,21 @@ public class ResepRepository {
 
     public void kurangiStok(String idObat, int jumlah) {
         jdbc.update(
-            "UPDATE obat SET Stok = Stok - ?, JumlahKeluar = JumlahKeluar + ?, TanggalObatKeluar = NOW() WHERE IdObat = ?",
+            "UPDATE obat SET Stok = Stok - ?, JumlahKeluar = JumlahKeluar + ?, TanggalObatKeluar = (NOW() AT TIME ZONE 'Asia/Jakarta') WHERE IdObat = ?",
             jumlah, jumlah, idObat);
     }
         public List<Map<String, Object>> daftarResep() {
         return jdbc.queryForList(
-            "SELECT r.IdResep, p.NamaPasien, DATE_FORMAT(r.TglResep, '%Y-%m-%d') AS TglResep, r.Status " +
+            "SELECT r.IdResep AS \"IdResep\", p.NamaPasien AS \"NamaPasien\", " +
+            "TO_CHAR(r.TglResep, 'YYYY-MM-DD') AS \"TglResep\", r.Status AS \"Status\" " +
             "FROM resep r JOIN pasien p ON p.IdPasien = r.IdPasien ORDER BY r.IdResep");
     }
 
     public int hapusResep(String idResep) {
         // kembalikan stok obat dari detail resep
         jdbc.update(
-            "UPDATE obat o JOIN detail_resep d ON d.IdObat = o.IdObat " +
-            "SET o.Stok = o.Stok + d.Jumlah, o.JumlahKeluar = GREATEST(o.JumlahKeluar - d.Jumlah, 0) " +
-            "WHERE d.IdResep = ?", idResep);
+            "UPDATE obat SET Stok = obat.Stok + d.Jumlah, JumlahKeluar = GREATEST(obat.JumlahKeluar - d.Jumlah, 0) " +
+            "FROM detail_resep d WHERE d.IdObat = obat.IdObat AND d.IdResep = ?", idResep);
         jdbc.update("DELETE FROM detail_resep WHERE IdResep = ?", idResep);
         return jdbc.update("DELETE FROM resep WHERE IdResep = ?", idResep);
     }

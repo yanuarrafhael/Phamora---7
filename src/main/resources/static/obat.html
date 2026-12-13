@@ -32,7 +32,7 @@
   input::placeholder, textarea::placeholder { color: #20BFA9 !important; opacity: 1; }
   input:focus, textarea:focus { outline: 2px solid var(--tosca); }
 
-  /* Dropdown kategori (bisa di-scroll) */
+  /* dropdown kategori */
   .dropdown { position: relative; width: 100%; margin: 0 0 20px; }
   .dropdown-kotak { height: 73px; padding: 0 20px 0 12px; background: var(--putih); border-radius: 8px;
                     display: flex; align-items: center; justify-content: space-between;
@@ -127,7 +127,7 @@ const idEdit = new URLSearchParams(location.search).get("id");
 const IKON_CENTANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M8 25 L19 36 L40 13" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square" stroke-linejoin="miter"/></svg>`;
 const IKON_SILANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M10 10 L38 38 M38 10 L10 38" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square"/></svg>`;
 
-/* ===== Dropdown kategori ===== */
+/*dropdown kategori */
 let kategoriDipilih = "";
 const dropdown = document.getElementById("dropKategori");
 const dropTeks = document.getElementById("dropTeks");
@@ -162,7 +162,7 @@ async function muatKategori() {
   }
 }
 
-/* ===== Simpan ===== */
+/* simpan ke db */
 async function simpan() {
   const data = {
     nama: document.getElementById("nama").value.trim(),
@@ -201,7 +201,7 @@ async function simpan() {
   }
 }
 
-/* ===== Mode edit ===== */
+/* form edit */
 async function muatData() {
   if (!idEdit) return;
   document.getElementById("judul").textContent = "Edit Obat";
@@ -229,7 +229,6 @@ function tampilPopup(teks, sukses) {
 function tutupPopup() { document.getElementById("overlay").style.display = "none"; }
 
 muatKategori().then(muatData);
-document.documentElement.setAttribute("data-tema", "gelap")
 </script>
 </body>
 </html>

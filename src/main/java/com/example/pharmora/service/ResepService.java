@@ -41,11 +41,11 @@ public class ResepService {
         String tgl    = bersihkan(req.tglResep()).replace("/", "-");
         String status = bersihkan(req.status());
 
-        // 1. Kolom kosong
+        // form kosong
         if (nama.isEmpty() || tgl.isEmpty() || status.isEmpty()) {
             throw new ValidasiException(400, "Lengkapi Data Terlebih Dahulu");
         }
-        // 2. Tanggal
+        // tanggal
         if (!POLA_TGL.matcher(tgl).matches()) {
             throw new ValidasiException(400, "Format tanggal harus yyyy/mm/dd");
         }
@@ -58,7 +58,7 @@ public class ResepService {
         if (tglResep.isAfter(LocalDate.now())) {
             throw new ValidasiException(400, "Tanggal resep tidak boleh di masa depan");
         }
-        // 3. Status
+        // status
         if (status.equalsIgnoreCase("Selesai")) {
             status = "Selesai";
         } else if (status.equalsIgnoreCase("Belum")) {
@@ -66,12 +66,12 @@ public class ResepService {
         } else {
             throw new ValidasiException(400, "Status harus Selesai atau Belum");
         }
-        // 4. Pasien harus ada
+        // Pasien harus ada
         String idPasien = repo.cariIdPasien(nama);
         if (idPasien == null) {
             throw new ValidasiException(404, "Pasien tidak ditemukan");
         }
-        // 5. Jumlah obat
+        // Jumlah obat
         Map<String, Integer> dipilih = new LinkedHashMap<>();
         List<ItemObat> daftar = req.obat() == null ? List.of() : req.obat();
         for (ItemObat item : daftar) {
@@ -90,7 +90,7 @@ public class ResepService {
         if (dipilih.isEmpty()) {
             throw new ValidasiException(400, "Pilih minimal satu obat");
         }
-        // 6. Stok mencukupi
+        // Stok mencukupi
         for (Map.Entry<String, Integer> e : dipilih.entrySet()) {
             ResepRepository.ObatStok o = repo.cariObat(e.getKey());
             if (o == null) {
@@ -100,7 +100,7 @@ public class ResepService {
                 throw new ValidasiException(400, "Stok " + o.nama() + " tidak mencukupi");
             }
         }
-        // 7. Simpan resep, detail, dan kurangi stok
+        // Simpan resep, detail, dan kurangi stok
         String idResep = repo.buatIdBaru();
         repo.simpanResep(idResep, idPasien, ID_ADMIN, tglResep, status);
         for (Map.Entry<String, Integer> e : dipilih.entrySet()) {

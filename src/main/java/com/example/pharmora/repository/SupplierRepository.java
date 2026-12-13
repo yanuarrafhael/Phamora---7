@@ -18,7 +18,7 @@ public class SupplierRepository {
 
     public List<Map<String, Object>> daftar() {
         return jdbc.queryForList(
-            "SELECT IdSupplier, NamaSupplier, Alamat, NoHP, Email FROM supplier ORDER BY IdSupplier");
+            "SELECT IdSupplier AS \"IdSupplier\", NamaSupplier AS \"NamaSupplier\", Alamat AS \"Alamat\", NoHP AS \"NoHP\", Email AS \"Email\" FROM supplier ORDER BY IdSupplier");
     }
 
     public boolean namaSudahAda(String nama) {
@@ -30,7 +30,7 @@ public class SupplierRepository {
 
     public String buatIdBaru() {
         Integer terakhir = jdbc.queryForObject(
-            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdSupplier, 3) AS UNSIGNED)), 0) FROM supplier",
+            "SELECT COALESCE(MAX(CAST(SUBSTRING(IdSupplier, 3) AS INTEGER)), 0) FROM supplier",
             Integer.class);
         return String.format("SP%03d", (terakhir == null ? 0 : terakhir) + 1);
     }
@@ -46,7 +46,7 @@ public class SupplierRepository {
     }
         public Map<String, Object> cari(String id) {
         List<Map<String, Object>> hasil = jdbc.queryForList(
-            "SELECT IdSupplier, NamaSupplier, Alamat, NoHP, Email FROM supplier WHERE IdSupplier = ?", id);
+            "SELECT IdSupplier AS \"IdSupplier\", NamaSupplier AS \"NamaSupplier\", Alamat AS \"Alamat\", NoHP AS \"NoHP\", Email AS \"Email\" FROM supplier WHERE IdSupplier = ?", id);
         return hasil.isEmpty() ? null : hasil.get(0);
     }
 
