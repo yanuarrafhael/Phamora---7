@@ -1,0 +1,483 @@
+/* ===== Warna tema TERANG (default) ===== */
+:root {
+    --kiri-bg: #00907f;          /* latar panel hijau */
+    --lingkaran-atas: #1fbfa9;
+    --lingkaran-bawah: #00695f;
+    --kanan-bg: #ffffff;         /* latar panel form */
+    --teks: #0f2e2a;
+    --teks-redup: #4f6b67;
+    --input-bg: #ffffff;
+    --input-border: #d4ebe7;
+    --aksen: #00907f;            /* tombol & link */
+    --teks-tombol: #ffffff;
+}
+
+/* ===== Warna tema GELAP ===== */
+[data-theme="dark"] {
+    --kiri-bg: #006c61;
+    --lingkaran-atas: #00907f;
+    --lingkaran-bawah: #00504a;
+    --kanan-bg: #0b1f1d;
+    --teks: #e9f5f3;
+    --teks-redup: #9cc2bc;
+    --input-bg: #12302e;
+    --input-border: #1d4642;
+    --aksen: #1fbfa9;
+    --teks-tombol: #0b1f1d;
+    color-scheme: dark;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background: var(--kanan-bg);
+    color: var(--teks);
+    transition: background 0.3s, color 0.3s;
+}
+
+/* ===== Layout dua kolom ===== */
+.halaman {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* Halaman lupa password: panel hijau pindah ke kanan */
+.halaman.terbalik { flex-direction: row-reverse; }
+
+/* ===== Panel hijau ===== */
+.panel-kiri {
+    flex: 1;
+    background: var(--kiri-bg);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.3s;
+}
+
+.lingkaran {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;    /* lingkaran dekorasi tidak boleh menangkap klik */
+}
+
+.lingkaran-atas {
+    width: 330px; height: 330px;
+    top: -170px; left: -150px;
+    background: var(--lingkaran-atas);
+}
+
+.lingkaran-bawah {
+    width: 360px; height: 360px;
+    bottom: -220px; left: 45%;
+    background: var(--lingkaran-bawah);
+}
+
+/* Posisi lingkaran di halaman terbalik */
+.terbalik .lingkaran-atas  { left: auto; right: -150px; }
+.terbalik .lingkaran-bawah { left: 0; right: auto; }
+
+/* ===== Logo hijau: ikon + tulisan ===== */
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 2vw;                /* jarak ikon ke tulisan */
+    position: relative;      /* supaya di atas lingkaran */
+    z-index: 1;
+}
+
+.brand-ikon {
+    width: 10vw;             /* ukuran ikon, ikut lebar layar */
+    min-width: 90px;
+    height: auto;
+}
+
+.brand-nama {
+    font-size: clamp(40px, 4.4vw, 72px);   /* tulisan Pharmora */
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 1.1;
+}
+
+.brand-slogan {
+    font-size: clamp(14px, 1.3vw, 22px);   /* tagline */
+    font-weight: 500;
+    color: #ffffff;
+}
+
+/* ===== Panel form ===== */
+.panel-kanan {
+    flex: 1;
+    background: var(--kanan-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    transition: background 0.3s;
+}
+
+.form-wrap { width: 100%; max-width: 420px; }
+
+.judul { font-size: 30px; font-weight: 600; }
+
+.subjudul {
+    font-size: 14px;
+    color: var(--teks-redup);
+    margin-bottom: 28px;
+}
+
+label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+/* ===== Kotak input ===== */
+.input-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--input-bg);
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    padding: 0 14px;
+    height: 50px;
+    margin-bottom: 20px;
+    transition: background 0.3s, border-color 0.3s;
+}
+
+.input-box:focus-within { border-color: var(--aksen); }
+
+.input-box input {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    color: var(--teks);
+}
+
+.input-box input::placeholder { color: var(--teks-redup); }
+
+/* Autofill browser: supaya kotak tidak berubah putih/kuning */
+input:-webkit-autofill,
+input:-webkit-autofill:focus {
+    -webkit-box-shadow: 0 0 0 100px var(--input-bg) inset;
+    -webkit-text-fill-color: var(--teks);
+    caret-color: var(--teks);
+}
+
+.ikon { width: 20px; height: 20px; color: var(--teks-redup); flex-shrink: 0; }
+
+.tombol-mata {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--teks-redup);
+    display: flex;
+}
+.tombol-mata svg { width: 20px; height: 20px; }
+
+/* ===== Login gagal: kotak merah + pesan di bawah password ===== */
+.input-box.salah { border-color: #e5484d; }
+
+.pesan-salah {
+    color: #e5484d;
+    font-size: 12px;
+    margin: -10px 0 16px 0;
+}
+
+/* Tema gelap: border kotak tidak merah, hanya teks pesannya */
+[data-theme="dark"] .input-box.salah { border-color: #3f5f5a; }
+[data-theme="dark"] .pesan-salah { color: #ff6b6b; }
+
+/* ===== Ingat saya & lupa password ===== */
+.baris-opsi {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+    font-size: 14px;
+}
+
+.ingat {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 400;
+    margin: 0;
+    cursor: pointer;
+}
+
+/* Checkbox dengan border hijau (terang & gelap) */
+.ingat input {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 1.5px solid var(--aksen);
+    border-radius: 4px;
+    background: transparent;
+    cursor: pointer;
+    position: relative;
+}
+.ingat input:checked { background: var(--aksen); }
+.ingat input:checked::after {
+    content: "";
+    position: absolute;
+    left: 4px; top: 1px;
+    width: 4px; height: 8px;
+    border: solid var(--teks-tombol);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.lupa {
+    color: var(--aksen);
+    font-weight: 600;
+    text-decoration: none;
+    font-size: 13px;
+}
+.lupa:hover { text-decoration: underline; }
+
+/* ===== Tombol login ===== */
+.tombol-login {
+    width: 100%;
+    height: 52px;
+    background: var(--aksen);
+    color: var(--teks-tombol);
+    border: none;
+    border-radius: 10px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: opacity 0.2s;
+}
+.tombol-login:hover { opacity: 0.9; }
+
+/* Link yang tampil seperti tombol (halaman berhasil) */
+.tombol-link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+/* ===== Pesan error & sukses ===== */
+.error {
+    background: #fde8e8;
+    color: #b42318;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+.sukses {
+    background: #e3f6ef;
+    color: #0f6b4f;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-bottom: 18px;
+}
+
+[data-theme="dark"] .error {
+    background: #3a1618;
+    color: #ff9a9a;
+}
+
+[data-theme="dark"] .sukses {
+    background: #12302e;
+    color: #7ee0c8;
+}
+
+/* ===== "Kirim kode" di bawah kolom email ===== */
+.baris-kode {
+    display: flex;
+    justify-content: flex-end;
+    margin: -10px 0 16px 0;
+}
+
+/* ===== "Belum menerima kode? Kirim ulang" ===== */
+.baris-kirim {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--teks-redup);
+    margin: -6px 0 22px 0;
+}
+
+.link-kirim {
+    background: none;
+    border: none;
+    color: var(--aksen);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.link-kirim:hover { text-decoration: underline; }
+
+/* ===== Link "Kembali ke login" (rata kiri + panah) ===== */
+.kembali {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 22px;
+    color: var(--aksen);
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none;
+}
+.kembali svg { width: 16px; height: 16px; }
+.kembali:hover { text-decoration: underline; }
+
+/* ===== Halaman berhasil ===== */
+.berhasil { text-align: center; }
+
+.ikon-berhasil {
+    width: 60px;
+    height: 60px;
+    color: var(--aksen);
+    margin-bottom: 16px;
+}
+
+.berhasil .subjudul { margin-bottom: 28px; }
+
+/* ===== Halaman Verifikasi OTP (satu kolom di tengah, tanpa panel hijau) ===== */
+.otp-halaman {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 30px;
+    background: var(--kanan-bg);
+    text-align: center;
+    transition: background 0.3s;
+}
+
+.otp-wrap { width: 100%; max-width: 420px; }
+
+.otp-sub { margin-bottom: 6px; }
+
+.otp-email {
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 26px;
+}
+
+/* Lima kotak angka */
+.otp-kotak {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.otp-kotak input {
+    width: 52px;
+    height: 56px;
+    text-align: center;
+    font-family: inherit;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--teks);
+    background: #e4f6f3;               /* hijau muda (tema terang) */
+    border: 1px solid var(--input-border);
+    border-radius: 10px;
+    outline: none;
+    transition: border-color 0.2s, background 0.3s;
+}
+.otp-kotak input:focus { border-color: var(--aksen); }
+
+/* Tema gelap: warna kotak mengikuti kotak input */
+[data-theme="dark"] .otp-kotak input { background: var(--input-bg); }
+
+/* Hitung mundur */
+.otp-timer {
+    font-size: 12px;
+    color: var(--teks-redup);
+    margin-top: 18px;
+}
+.otp-timer b { color: var(--aksen); }
+
+/* Link "Kembali ke login" di halaman ini dipusatkan */
+.otp-wrap .kembali { justify-content: center; }
+
+/* ===== Logo kecil di bawah form (klik untuk ganti tema) ===== */
+.logo-tema {
+    width: 90px;
+    margin: 40px auto 0;
+    cursor: pointer;
+    transition: transform 0.2s;
+    position: relative;      /* supaya selalu berada di lapisan atas dan bisa diklik */
+    z-index: 10;
+}
+.logo-tema:hover { transform: scale(1.1); }
+
+.logo-tema img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+/* Tema terang: tampilkan logo terang, sembunyikan logo gelap */
+.logo-gelap { display: none !important; }
+
+/* Tema gelap: kebalikannya */
+[data-theme="dark"] .logo-terang { display: none !important; }
+[data-theme="dark"] .logo-gelap  { display: block !important; }
+
+/* ===== Transisi halus antar halaman ===== */
+
+/* Aktifkan animasi perpindahan halaman */
+@view-transition {
+    navigation: auto;
+}
+
+/* Beri nama pada dua panel, supaya browser tahu mana yang harus "meluncur" */
+.panel-kiri  { view-transition-name: panel-hijau; }
+.panel-kanan { view-transition-name: panel-form; }
+
+/* Latar halaman tidak ikut beranimasi (supaya tidak berkedip) */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+}
+
+/* Gerakan meluncur kedua panel: 0.6 detik, mulai dan berhenti pelan */
+::view-transition-group(panel-hijau),
+::view-transition-group(panel-form) {
+    animation-duration: 0.6s;
+    animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* Panel hijau melintas di atas panel form saat bertukar tempat */
+::view-transition-group(panel-hijau) { z-index: 2; }
+
+/* Isi form memudar halus saat berganti halaman */
+::view-transition-old(panel-form),
+::view-transition-new(panel-form) {
+    animation-duration: 0.35s;
+}
+
+/* Kalau pengguna mematikan animasi di pengaturan perangkatnya, matikan juga di sini */
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}
+
+/* ===== Layar kecil (HP/tablet): panel hijau disembunyikan ===== */
+@media (max-width: 800px) {
+    .panel-kiri { display: none; }
+}
