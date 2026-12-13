@@ -65,7 +65,7 @@
         </div>
         <span class="panah"></span>
       </div>
-      <a class="akun-menu" href="#" id="logout"><span>Keluar</span><i class="panah-atas"></i></a>
+      <a class="akun-menu" href="/logout" id="logout"><span>Keluar</span><i class="panah-atas"></i></a>
     </div>`;
 
   // tema gelap / terang 
