@@ -267,3 +267,52 @@ html[data-tema="gelap"] body:has(button.simpan) th {
   color: #E6F8F5;        /* mint */
   border-bottom: 2px solid #20BFA9;
 }
+
+/* ===== Popup form (Tambah/Edit Kategori) dan popup Cetak PDF Laporan - tema gelap ===== */
+html[data-tema="gelap"] #kotakForm,
+html[data-tema="gelap"] #kotakPdf { background: #008F83; }
+
+html[data-tema="gelap"] #kotakForm h2,
+html[data-tema="gelap"] #kotakForm label,
+html[data-tema="gelap"] #kotakPdf h2,
+html[data-tema="gelap"] #kotakPdf p { color: #FFFFFF; }
+
+html[data-tema="gelap"] #kotakForm .wajib { color: #CB4242; }
+
+html[data-tema="gelap"] #kotakForm input,
+html[data-tema="gelap"] #kotakPdf select {
+  background: #0B1F1D;
+  color: #FFFFFF;
+  border: 1px solid #20BFA9;
+}
+html[data-tema="gelap"] #kotakForm input::placeholder { color: #FFFFFF; opacity: 0.85; }
+html[data-tema="gelap"] #kotakForm input:focus { outline: 2px solid #20BFA9; }
+html[data-tema="gelap"] #kotakPdf option { background: #0B1F1D; color: #FFFFFF; }
+html[data-tema="gelap"] #pesanPdf { color: #FFD2CC; }
+
+html[data-tema="gelap"] #kotakForm .btn-batal,
+html[data-tema="gelap"] #kotakPdf .btn-batal {
+  background: transparent;
+  color: #FFFFFF;
+  border: 1px solid #FFFFFF;
+}
+html[data-tema="gelap"] #kotakForm .btn-batal:hover,
+html[data-tema="gelap"] #kotakPdf .btn-batal:hover { background: rgba(255, 255, 255, 0.15); }
+
+html[data-tema="gelap"] #kotakForm .btn-simpan,
+html[data-tema="gelap"] #kotakPdf .btn-cetak {
+  background: #006B63;
+  color: #FFFFFF;
+}
+html[data-tema="gelap"] #kotakForm .btn-simpan:hover,
+html[data-tema="gelap"] #kotakPdf .btn-cetak:hover { background: #005750; }
+
+/* tombol halaman di tabel laporan (sama dengan kategori) */
+html[data-tema="gelap"] .panel .halaman button {
+  background: transparent;
+  border: 1px solid #20BFA9;
+  color: #E6F8F5;
+}
+html[data-tema="gelap"] .panel .halaman button:hover { background: #20BFA9; color: #FFFFFF; }
+html[data-tema="gelap"] .panel .halaman button svg { stroke: #E6F8F5; }
+html[data-tema="gelap"] .panel .halaman button:hover svg { stroke: #FFFFFF; }
