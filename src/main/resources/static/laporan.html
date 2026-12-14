@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -188,57 +187,50 @@
     color: #c0392b;
   }
 
-  /* Tampilan saat mencetak atau menyimpan PDF */
+  .halaman { display: flex; gap: 10px; justify-content: flex-end; padding: 18px 0 0; }
+  .halaman button {
+    width: 40px; height: 40px; background: var(--putih); border: 1px solid #dff1ee; border-radius: 8px;
+    color: #222; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 200ms ease-out, color 200ms ease-out;
+  }
+  .halaman button:hover { background: var(--tosca); color: var(--putih); }
+  .halaman button svg { width: 16px; height: 16px; }
+  .kosong { text-align: center; color: #777; }
+
+  /* Popup pilih bulan untuk PDF */
+  #overlayPdf { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 10; }
+  #kotakPdf { background: var(--bg); width: 460px; padding: 30px; border-radius: 12px; }
+  #kotakPdf h2 { margin: 0 0 6px; color: var(--hijau-tua); font-size: 24px; }
+  #kotakPdf p { margin: 0 0 18px; font-size: 13px; color: var(--hijau-tua); }
+  .pilih-bulan { display: flex; gap: 12px; }
+  .pilih-bulan select {
+    flex: 1; height: 46px; padding: 0 14px; background: var(--putih); color: var(--hijau-tua);
+    border: 1px solid var(--tosca); border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;
+  }
+  #pesanPdf { min-height: 18px; margin-top: 12px; font-size: 13px; font-weight: 600; color: #c0392b; }
+  .tombol-pdf { display: flex; gap: 12px; justify-content: flex-end; margin-top: 12px; }
+  .tombol-pdf button { width: 130px; height: 42px; border: none; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer; }
+  .btn-batal { background: var(--putih); color: var(--tosca); }
+  .btn-cetak { background: var(--tosca); color: var(--putih); }
+  .btn-cetak:hover { background: var(--hijau-tua); }
+
+  /* Bagian khusus cetak: disembunyikan di layar */
+  #cetak { display: none; }
+
   @media print {
-    body {
-      zoom: 1;
-      background: white;
-      overflow: visible;
-    }
-
-    .sidebar,
-    .pdf,
-    .tab-row {
-      display: none !important;
-    }
-
-    .layout {
-      display: block;
-      height: auto;
-      min-height: 0;
-    }
-
-    .konten {
-      padding: 20px;
-    }
-
-    .panel {
-      margin-top: 20px;
-      min-height: 0;
-    }
-
-    .stat {
-      break-inside: avoid;
-    }
-
-    table {
-      width: 100%;
-    }
-
-    th, td {
-      font-size: 11px;
-      color: black;
-    }
-
-    .atas h1,
-    .atas p {
-      color: black;
-    }
-
-    @page {
-      size: landscape;
-      margin: 15mm;
-    }
+    html, body { background: #fff !important; zoom: 1; overflow: visible; }
+    .layout, #overlayPdf { display: none !important; }
+    #cetak { display: block; color: #000; padding: 0; }
+    #cetak, #cetak * { background: #fff !important; color: #000 !important; font-family: 'Poppins', sans-serif; }
+    #cetak h1 { font-size: 22px; margin: 0 0 4px; }
+    #cetak p { font-size: 12px; margin: 0 0 10px; }
+    #cetak h3 { font-size: 14px; margin: 18px 0 6px; break-after: avoid; }
+    #cetak .ring { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 16px; margin: 10px 0 4px; font-size: 12px; }
+    #cetak table { width: 100%; border-collapse: collapse; }
+    #cetak th, #cetak td { border: 1px solid #888; padding: 4px 6px; height: auto; font-size: 11px; font-weight: 400; text-align: left; }
+    #cetak th { background: #eee !important; font-weight: 600; }
+    #cetak tr { break-inside: avoid; }
+    @page { size: A4 portrait; margin: 15mm; }
   }
 </style>
 </head>
@@ -257,35 +249,14 @@
         <p>Pantau stok dan transaksi obat dalam satu tempat.</p>
       </div>
 
-      <button class="pdf" onclick="cetakPDF()">Unduh PDF</button>
+      <button class="pdf" onclick="bukaPdf()">Unduh PDF</button>
     </div>
 
     <div class="kartu-row">
-
-      <div class="stat">
-        <div class="judul">Total Obat</div>
-        <div class="angka">125</div>
-        <div class="ket">+ 1 bulan lalu</div>
-      </div>
-
-      <div class="stat">
-        <div class="judul">Stok menipis</div>
-        <div class="angka">9</div>
-        <div class="ket">Perlu Perhatian</div>
-      </div>
-
-      <div class="stat">
-        <div class="judul">Stok menipis</div>
-        <div class="angka">5</div>
-        <div class="ket">Perlu Restok</div>
-      </div>
-
-      <div class="stat">
-        <div class="judul">Total Resep</div>
-        <div class="angka">5</div>
-        <div class="ket">0 Belum Selesai</div>
-      </div>
-
+      <div class="stat"><div class="judul">Total Obat</div><div class="angka" id="k1">-</div><div class="ket" id="t1">&nbsp;</div></div>
+      <div class="stat"><div class="judul">Stok menipis</div><div class="angka" id="k2">-</div><div class="ket" id="t2">&nbsp;</div></div>
+      <div class="stat"><div class="judul">Mau kedaluwarsa</div><div class="angka" id="k3">-</div><div class="ket" id="t3">&nbsp;</div></div>
+      <div class="stat"><div class="judul">Total Resep</div><div class="angka" id="k4">-</div><div class="ket" id="t4">&nbsp;</div></div>
     </div>
 
     <div class="tab-row">
@@ -299,88 +270,185 @@
         <thead id="kepala"></thead>
         <tbody id="isi"></tbody>
       </table>
+      <div class="halaman" id="halaman"></div>
     </section>
 
   </main>
 </div>
 
+<div id="overlayPdf">
+  <div id="kotakPdf">
+    <h2>Cetak Laporan Bulanan</h2>
+    <p>Pilih bulan laporan, lalu simpan sebagai PDF lewat jendela cetak.</p>
+    <div class="pilih-bulan">
+      <select id="bulan"></select>
+      <select id="tahun"></select>
+    </div>
+    <div id="pesanPdf"></div>
+    <div class="tombol-pdf">
+      <button class="btn-batal" onclick="tutupPdf()">Batal</button>
+      <button class="btn-cetak" onclick="cetakPDF()">Cetak PDF</button>
+    </div>
+  </div>
+</div>
+
+<div id="cetak"></div>
+
 <script src="sidebar.js"></script>
 
 <script>
-const DATA = {
-  stok: {
-    kolom: ["NO", "Nama Obat", "Kategori", "Stok", "Status", "Keterangan"],
-    lebar: [7, 29, 18, 11, 17, 18],
-    baris: [
-      ["Paracetamol 500mg", "Analgestik", 100, "Tersedia", "Obat bebas"],
-      ["Amosicllin 250mg", "Antibiotik", 30, "Tersedia", "Resep dokter"],
-      ["Ibuprofen 400mg", "Analgestik", 59, "Tersedia", "Resep dokter"],
-      ["Vitamin C 400mg", "Vitamin", 43, "Tersedia", "Suplemen"],
-      ["Cefixime 100mg", "Antibiotik", 0, "Habis", "Resep dokter"],
-      ["Metronidazole 250mg", "Antibiotik", 29, "Tersedia", "Resep dokter"],
-      ["Tetrasiklin 500mg", "Antibiotik", 55, "Tersedia", "Resep dokter"],
-      ["Cefadroxil 500mg", "Antibiotik", 28, "Tersedia", "Resep dokter"]
-    ]
-  },
+const API = "http://localhost:8081/api";
+const PER_HALAMAN = 8;
+const NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const PANAH_KIRI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
+const PANAH_KANAN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
 
-  supplier: {
-    kolom: ["NO", "Nama Supplier", "Alamat", "No HP", "Email"],
-    lebar: [7, 26, 15, 20, 32],
-    baris: [
-      ["PT Kimia Farma", "Jakarta", "081211112222", "order@kimiafarma-dist.co.id"],
-      ["PT Kalbe Medika", "Jakarta", "081233334444", "sales@kalbemedika.co.id"],
-      ["PT Combiphar Utama", "Depok", "081255556666", "cs@combiphar-utama.co.id"],
-      ["PT K-24 Indoensia", "Bekasi", "081234567899", "order@24-indonesia.co.id"],
-      ["PT Sanbe Farma", "Bandung", "081277778888", "cs@sanbe-farma.co.id"],
-      ["PT Bio Farma", "Bandung", "081234455667", "pesan@biofarma.co.id"]
-    ]
-  },
+/* ===== Tampilan di layar (data terkini dari database) ===== */
+let DATA = { stok: [], supplier: [], resep: [] };
+let pesan = "Memuat data...", tabAktif = "stok", hal = 1;
 
-  resep: {
-    kolom: ["NO", "Nama Pasien", "Tanggal", "Status"],
-    lebar: [7, 38, 28, 27],
-    baris: [
-      ["Boy William", "2026-06-22", "Selesai"],
-      ["Siti Aisyah", "2026-06-22", "Selesai"],
-      ["Dewi Putri", "2026-10-19", "Belum"],
-      ["Hendra Gunawan", "2026-10-26", "Belum"],
-      ["Andi Saputra", "2026-10-26", "Belum"]
-    ]
-  }
+const LAYAR = {
+  stok:     { kolom: ["Nama Obat", "Kategori", "Stok", "Status", "Keterangan"], lebar: [29, 18, 11, 17, 19],
+              baris: d => d.stok.map(o => [o.NamaObat, o.NamaKategori, o.Stok, o.Status, o.Deskripsi]) },
+  supplier: { kolom: ["Nama Supplier", "Alamat", "No HP", "Email"], lebar: [26, 15, 20, 33],
+              baris: d => d.supplier.map(s => [s.NamaSupplier, s.Alamat, s.NoHP, s.Email]) },
+  resep:    { kolom: ["Nama Pasien", "Tanggal", "Status"], lebar: [38, 28, 28],
+              baris: d => d.resep.map(r => [r.NamaPasien, r.TglResep, r.Status]) }
 };
 
+function aman(v) {
+  return String(v ?? "-").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+function sel(c) {
+  const t = String(c ?? "-");
+  const merah = /^(Habis|Kedaluwarsa)/.test(t);
+  return `<td class="${merah ? "habis" : ""}">${aman(t)}</td>`;
+}
+
+async function ambil(url) {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error("status " + res.status);
+  return res.json();
+}
+
+async function muat() {
+  try {
+    const [ring, stok, supplier, resep] = await Promise.all([
+      ambil(`${API}/dashboard/summary`), ambil(`${API}/laporan/stok`),
+      ambil(`${API}/laporan/supplier`), ambil(`${API}/laporan/resep`)
+    ]);
+    DATA = { stok, supplier, resep };
+    pesan = "Tidak ada data";
+    const set = (id, v) => document.getElementById(id).textContent = v;
+    set("k1", ring.totalObat);      set("t1", ring.catatanTotalObat);
+    set("k2", ring.stokMenipis);    set("t2", ring.catatanStokMenipis);
+    set("k3", ring.mauKadaluwarsa); set("t3", ring.catatanKadaluwarsa);
+    set("k4", ring.totalResep);     set("t4", ring.catatanResep);
+  } catch (e) {
+    pesan = "Gagal terhubung ke server";
+  }
+  tampil();
+}
+
 function pilih(nama, tombol) {
-  document.querySelectorAll(".tab").forEach(t => {
-    t.classList.remove("aktif");
-  });
-
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("aktif"));
   tombol.classList.add("aktif");
+  tabAktif = nama;
+  hal = 1;
+  tampil();
+}
 
-  const d = DATA[nama];
+function ke(n) { hal += n; tampil(); }
+
+function tampil() {
+  const d = LAYAR[tabAktif];
+  const baris = d.baris(DATA);
+  const total = Math.max(1, Math.ceil(baris.length / PER_HALAMAN));
+  if (hal > total) hal = total;
+  if (hal < 1) hal = 1;
+  const mulai = (hal - 1) * PER_HALAMAN;
 
   document.getElementById("kepala").innerHTML =
-    "<tr>" +
-    d.kolom.map((k, i) =>
-      `<th style="width:${d.lebar[i]}%">${k}</th>`
-    ).join("") +
-    "</tr>";
+    `<tr><th style="width:7%">NO</th>` + d.kolom.map((k, i) => `<th style="width:${d.lebar[i]}%">${k}</th>`).join("") + "</tr>";
 
-  document.getElementById("isi").innerHTML =
-    d.baris.map((b, i) =>
-      "<tr><td>" + (i + 1) + "</td>" +
-      b.map(c =>
-        `<td class="${c === "Habis" ? "habis" : ""}">${c}</td>`
-      ).join("") +
-      "</tr>"
-    ).join("");
+  document.getElementById("isi").innerHTML = baris.length
+    ? baris.slice(mulai, mulai + PER_HALAMAN).map((b, i) => `<tr><td>${mulai + i + 1}</td>${b.map(sel).join("")}</tr>`).join("")
+    : `<tr><td colspan="${d.kolom.length + 1}" class="kosong">${pesan}</td></tr>`;
+
+  document.getElementById("halaman").innerHTML =
+    (hal > 1 ? `<button onclick="ke(-1)">${PANAH_KIRI}</button>` : "") +
+    `<button>${hal}</button>` +
+    (hal < total ? `<button onclick="ke(1)">${PANAH_KANAN}</button>` : "");
 }
 
-// Cetak atau simpan halaman laporan sebagai PDF
-function cetakPDF() {
-  window.print();
+/* ===== Cetak PDF laporan bulanan ===== */
+const CETAK = {
+  keluar: { judul: "Obat Keluar", kolom: ["Nama Obat", "Kategori", "Jumlah Keluar", "Jumlah Resep", "Terakhir Keluar"],
+            baris: d => d.obatKeluar.map(o => [o.NamaObat, o.NamaKategori, o.Jumlah, o.JumlahResep, o.TglTerakhir]) },
+  pemesanan: { judul: "Pemesanan ke Supplier", kolom: ["Tanggal", "Supplier", "Nama Obat", "Jumlah", "Status"],
+            baris: d => d.pemesanan.map(p => [p.Tanggal, p.NamaSupplier, p.NamaObat, p.Jumlah, p.Status]) },
+  resep: { judul: "Resep dan Pasien yang Dilayani", kolom: ["Tanggal", "Nama Pasien", "Jumlah Obat", "Status"],
+            baris: d => d.resep.map(r => [r.Tanggal, r.NamaPasien, r.JumlahObat, r.Status]) },
+  stok: { judul: "Stok Obat (kondisi saat dicetak)", kolom: ["Nama Obat", "Kategori", "Stok", "Status"],
+            baris: d => d.stok.map(o => [o.NamaObat, o.NamaKategori, o.Stok, o.Status]) },
+  kedaluwarsa: { judul: "Obat Kedaluwarsa dan Mau Kedaluwarsa (kondisi saat dicetak)", kolom: ["Nama Obat", "Kategori", "Stok", "Tanggal Kedaluwarsa", "Keterangan"],
+            baris: d => d.kedaluwarsa.map(o => [o.NamaObat, o.NamaKategori, o.Stok, o.TglExpired, o.Keterangan]) }
+};
+
+function bukaPdf() {
+  const skrg = new Date();
+  document.getElementById("bulan").innerHTML = NAMA_BULAN.map((n, i) => `<option value="${i + 1}">${n}</option>`).join("");
+  let th = "";
+  for (let y = skrg.getFullYear(); y >= skrg.getFullYear() - 4; y--) th += `<option value="${y}">${y}</option>`;
+  document.getElementById("tahun").innerHTML = th;
+  document.getElementById("bulan").value = skrg.getMonth() + 1;
+  document.getElementById("pesanPdf").textContent = "";
+  document.getElementById("overlayPdf").style.display = "flex";
+}
+function tutupPdf() { document.getElementById("overlayPdf").style.display = "none"; }
+
+async function cetakPDF() {
+  const b = document.getElementById("bulan").value, t = document.getElementById("tahun").value;
+  const info = document.getElementById("pesanPdf");
+  info.textContent = "Menyiapkan laporan...";
+  try {
+    const d = await ambil(`${API}/laporan/bulanan?bulan=${b}&tahun=${t}`);
+    isiCetak(d);
+    tutupPdf();
+    setTimeout(() => window.print(), 150);
+  } catch (e) {
+    info.textContent = "Gagal mengambil data laporan dari server.";
+  }
 }
 
-pilih("stok", document.querySelector(".tab.aktif"));
+function isiCetak(d) {
+  const r = d.ringkasan;
+  const periode = `${NAMA_BULAN[d.bulan - 1]} ${d.tahun}`;
+  const tglCetak = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+
+  const tabel = k => {
+    const c = CETAK[k], baris = c.baris(d);
+    return `<h3>${c.judul}</h3><table><thead><tr><th>No</th>${c.kolom.map(x => `<th>${x}</th>`).join("")}</tr></thead><tbody>` +
+      (baris.length
+        ? baris.map((b, i) => `<tr><td>${i + 1}</td>${b.map(x => `<td>${aman(x)}</td>`).join("")}</tr>`).join("")
+        : `<tr><td colspan="${c.kolom.length + 1}">Tidak ada data</td></tr>`) +
+      "</tbody></table>";
+  };
+
+  document.getElementById("cetak").innerHTML =
+    `<h1>Laporan Bulanan Pharmora</h1><p>Periode: ${periode} &middot; Dicetak: ${tglCetak}</p>` +
+    `<div class="ring">` +
+      `<div>Obat keluar: <b>${r.obatKeluar}</b> (dari ${r.jumlahResep} resep)</div>` +
+      `<div>Pasien dilayani: <b>${r.pasienDilayani}</b></div>` +
+      `<div>Pemesanan: <b>${r.jumlahPemesanan}</b> (${r.pemesananDiterima} diterima)</div>` +
+      `<div>Stok menipis/habis: <b>${r.stokMenipis}</b></div>` +
+      `<div>Kedaluwarsa: <b>${r.kedaluwarsa}</b></div>` +
+    `</div>` +
+    ["keluar", "pemesanan", "resep", "stok", "kedaluwarsa"].map(tabel).join("");
+}
+
+muat();
 </script>
 
 </body>

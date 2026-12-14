@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Tambah Pemesanan - Pharmora</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+  :root { --bg: #E6F8F5; --hijau-tua: #006B63; --tosca: #20BFA9; --putih: #FFFFFF; }
+  * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  body { margin: 0; background: var(--bg); min-height: 100vh; }
+
+  header { display: flex; justify-content: space-between; align-items: center; padding: 20px 30px 0; }
+  header img { width: 223px; height: 68px; display: block; }
+  .kembali { color: var(--tosca); font-weight: 500; font-size: 20px; text-decoration: none; }
+  .kembali:hover { color: var(--hijau-tua); }
+
+  main { max-width: 591px; margin: 0 auto; padding: 0; }
+  h1 { color: var(--hijau-tua); font-size: 32px; font-weight: 600; margin: 20px 0 40px; }
+
+  form { margin-left: 0; width: 591px; }
+  label { display: block; color: var(--hijau-tua); font-size: 20px; font-weight: 600; line-height: 28px; margin-bottom: 0; }
+  input {
+    display: block; width: 591px; height: 73px; padding: 0 15px; border: none; border-radius: 8px;
+    background: var(--putih); color: var(--hijau-tua); font-size: 20px; font-weight: 500; margin: 0 0 17px;
+  }
+  input::placeholder { color: var(--tosca); opacity: 1; }
+  input:focus { outline: 2px solid var(--tosca); }
+
+  .tombol { display: flex; gap: 29px; justify-content: center; margin: 80px 0 40px 0; }
+  .tombol button {
+    width: 231px; height: 50px; border: none; border-radius: 8px;
+    font-size: 20px; font-weight: 600; cursor: pointer; transition: background 200ms ease-out;
+  }
+  .batal { background: var(--putih); color: var(--tosca); }
+  .simpan { background: var(--tosca); color: var(--putih); }
+  .simpan:hover { background: var(--hijau-tua); }
+  .batal:hover { background: #cfeee9; }
+
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; }
+  #popup { background: var(--bg); color: var(--hijau-tua); width: 436px; height: 315px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; }
+  .ikon { width: 90px; height: 90px; border-radius: 50%; background: var(--hijau-tua); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
+  #pesan { font-size: 24px; font-weight: 600; margin: 0; color: var(--hijau-tua); }
+  select { display: block; appearance: none; width: 591px; height: 73px; padding: 0 45px 0 15px; margin: 0 0 17px; border: none; border-radius: 8px; color: var(--hijau-tua); font-size: 20px; font-weight: 500; cursor: pointer; background: var(--putih) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10' fill='none' stroke='%2320BFA9' stroke-width='2.5'%3E%3Cpath d='M1 1l7 7 7-7'/%3E%3C/svg%3E") no-repeat right 20px center; }
+  select:focus { outline: 2px solid var(--tosca); }
+  option { font-size: 16px; }
+  .tombol { margin-top: 30px; }
+  /* ===== Dropdown Status ===== */
+  .dropdown { position: relative; width: 591px; margin: 0 0 27px; }
+  .dropdown-kotak {
+    height: 73px; padding: 0 20px 0 15px;
+    background: var(--putih); border-radius: 8px;
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--tosca); font-size: 20px; font-weight: 600;
+    cursor: pointer; user-select: none;
+  }
+  .dropdown.buka .dropdown-kotak { border-radius: 8px 8px 0 0; }
+  .dropdown-panah {
+    width: 0; height: 0;
+    border-left: 6px solid transparent; border-right: 6px solid transparent;
+    border-top: 7px solid var(--tosca);
+  }
+  .dropdown-daftar {
+    display: none; position: absolute; top: 100%; left: 0; right: 0;
+    background: var(--putih); z-index: 5;
+  }
+  .dropdown.buka .dropdown-daftar { display: block; }
+  .pilihan {
+    height: 73px; padding: 0 15px;
+    display: flex; align-items: center;
+    color: var(--tosca); font-size: 20px; font-weight: 600;
+    cursor: pointer; transition: background 200ms ease-out;
+  }
+  /* skala sama dengan halaman lain */
+  body { zoom: 0.75; overflow-x: hidden; min-height: calc(100vh / 0.75); }
+  .tombol { margin: 20px 0; }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="Pharmora">
+  <a href="menupemesanan.html" class="kembali">← Kembali</a>
+</header>
+
+<main>
+  <h1 id="judul">Tambah Pemesanan</h1>
+  <label for="supplier">Nama Supplier</label><select id="supplier"></select>
+  <label for="tanggal">Tanggal Pemesanan</label><input id="tanggal" placeholder="dd/mm/yyyy">
+  <label for="obat">Nama Obat</label><input id="obat" placeholder="Masukan nama obat">
+  <label for="jumlah">Jumlah</label><input id="jumlah" type="text" inputmode="numeric" placeholder="Contoh : 10" oninput="this.value = this.value.replace(/\D/g, '')">
+  <label for="status">Status</label><select id="status"><option value="">Pilih Status</option><option value="Belum">Belum</option><option value="Diterima">Sudah</option></select>
+  <div class="tombol"><button class="batal" onclick="location.href='menupemesanan.html'">Batal</button><button class="simpan" onclick="simpan()">Simpan</button></div>
+</main>
+<div id="overlay" onclick="tutupPopup()"><div id="popup"><div class="ikon" id="ikon"></div><p id="pesan"></p></div></div>
+
+<script>
+const IKON_CENTANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M8 25 L19 36 L40 13" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square"/></svg>`;
+const IKON_SILANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M10 10 L38 38 M38 10 L10 38" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square"/></svg>`;
+function tampilPopup(teks, sukses) {
+  document.getElementById("ikon").innerHTML = sukses ? IKON_CENTANG : IKON_SILANG;
+  document.getElementById("pesan").textContent = teks;
+  document.getElementById("overlay").style.display = "flex";
+}
+function tutupPopup() { document.getElementById("overlay").style.display = "none"; }
+const API = "http://localhost:8081/api/pemesanan";
+const id = new URLSearchParams(location.search).get("id");
+const el = n => document.getElementById(n);
+
+// tampilan dropdown buatan sendiri, nilainya tetap disimpan di <select>
+function hias(select) {
+  const buat = (tag, kelas, teks) => { const e = document.createElement(tag); e.className = kelas; if (teks) e.textContent = teks; return e; };
+  const box = buat("div", "dropdown");
+  const kepala = buat("div", "dropdown-kotak");
+  const teks = buat("span", "");
+  const daftar = buat("div", "dropdown-daftar");
+  const tulis = () => teks.textContent = select.options[select.selectedIndex].text;
+  [...select.options].filter(o => o.value).forEach(o => {
+    const b = buat("div", "pilihan", o.text);
+    b.onclick = () => { select.value = o.value; tulis(); box.classList.remove("buka"); };
+    daftar.appendChild(b);
+  });
+  kepala.append(teks, buat("i", "dropdown-panah"));
+  kepala.onclick = () => box.classList.toggle("buka");
+  document.addEventListener("click", e => { if (!box.contains(e.target)) box.classList.remove("buka"); });
+  tulis();
+  box.append(kepala, daftar);
+  select.style.display = "none";
+  select.after(box);
+}
+function hiasSemua() { hias(el("supplier")); hias(el("status")); }
+
+async function muat() {
+  const p = await (await fetch(API + "/pilihan")).json();
+  el("supplier").add(new Option("Pilih supplier", ""));
+  p.supplier.forEach(s => el("supplier").add(new Option(s.Nama, s.Id)));
+  if (!id) return hiasSemua();
+  el("judul").textContent = "Edit Pemesanan";
+  const d = (await (await fetch(API)).json()).find(x => x.Id === id);
+  if (!d) return hiasSemua();
+  el("supplier").value = d.IdSupplier;
+  el("tanggal").value = d.Tanggal;
+  el("obat").value = d.NamaObat;
+  el("jumlah").value = d.Jumlah;
+  el("status").value = d.Status;
+  hiasSemua();
+}
+
+async function simpan() {
+  const tombol = document.querySelector(".simpan");
+  if (tombol.disabled) return;
+  const data = {};
+  ["supplier", "tanggal", "obat", "jumlah", "status"].forEach(n => data[n] = el(n).value.trim());
+  if (Object.values(data).some(v => !v)) return tampilPopup("Lengkapi Data Terlebih Dahulu", false);
+  tombol.disabled = true;
+  try {
+    const res = await fetch(id ? API + "/" + encodeURIComponent(id) : API,
+      { method: id ? "PUT" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
+    const hasil = await res.json();
+    if (!res.ok) return (tombol.disabled = false), tampilPopup(hasil.pesan || "Gagal menyimpan data", false);
+    tampilPopup(id ? "Data berhasil Diubah" : "Data berhasil Ditambahkan", true);
+    setTimeout(() => location.href = "menupemesanan.html", 1500);
+  } catch (e) { tombol.disabled = false; tampilPopup("Tidak dapat terhubung ke server", false); }
+}
+el("tanggal").value = new Date().toLocaleDateString("en-GB"); // otomatis tanggal hari ini
+muat().catch(() => tampilPopup("Gagal memuat pilihan", false));
+</script>
+</body>
+</html>

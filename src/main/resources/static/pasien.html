@@ -16,10 +16,10 @@
   .kembali { color: var(--tosca); font-weight: 500; font-size: 20px; text-decoration: none; }
   .kembali:hover { color: var(--hijau-tua); }
 
-  main { padding: 0 44px; }
+  main { max-width: 591px; margin: 0 auto; padding: 0; }
   h1 { color: var(--hijau-tua); font-size: 32px; font-weight: 600; margin: 20px 0 40px; }
 
-  form { margin-left: 22px; width: 591px; }
+  form { margin-left: 0; width: 591px; }
   label { display: block; color: var(--hijau-tua); font-size: 20px; font-weight: 600; line-height: 28px; margin-bottom: 0; }
   input {
     display: block; width: 591px; height: 73px; padding: 0 15px; border: none; border-radius: 8px;
@@ -28,7 +28,7 @@
   input::placeholder { color: var(--tosca); opacity: 1; }
   input:focus { outline: 2px solid var(--tosca); }
 
-  .tombol { display: flex; gap: 29px; margin: 80px 0 40px 44px; }
+  .tombol { display: flex; gap: 29px; justify-content: center; margin: 80px 0 40px 0; }
   .tombol button {
     width: 231px; height: 50px; border: none; border-radius: 8px;
     font-size: 20px; font-weight: 600; cursor: pointer; transition: background 200ms ease-out;

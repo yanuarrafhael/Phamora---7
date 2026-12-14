@@ -1,4 +1,3 @@
-
 package com.example.pharmora.controller;
 
 import com.example.pharmora.service.LaporanService;
@@ -21,6 +20,14 @@ public class LaporanController {
     @GetMapping("/api/dashboard/summary")
     public Map<String, Object> ringkasan() {
         return service.ringkasan();
+    }
+
+    /** Laporan satu bulan. Contoh: /api/laporan/bulanan?bulan=6&tahun=2026 (kosong = bulan ini). */
+    @GetMapping("/api/laporan/bulanan")
+    public Map<String, Object> bulanan(
+            @RequestParam(name = "bulan", required = false) Integer bulan,
+            @RequestParam(name = "tahun", required = false) Integer tahun) {
+        return service.bulanan(bulan, tahun);
     }
 
     @GetMapping("/api/laporan/stok")

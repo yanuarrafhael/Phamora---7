@@ -16,12 +16,13 @@
   .kembali { color: var(--tosca); font-weight: 500; font-size: 20px; text-decoration: none; transition: color 200ms ease-out; }
   .kembali:hover { color: var(--hijau-tua); }
 
-  main { padding: 0 44px; }
+  main { padding: 0 44px; max-width: 1430px; margin: 0 auto; }
   h1 { color: var(--hijau-tua); font-size: 32px; font-weight: 600; margin: 20px 0 30px; }
 
    .kolom { display: flex; justify-content: space-between; gap: 60px; padding: 0 22px; max-width: 1340px; }
   .kiri { width: 591px; flex-shrink: 0; }
-  .kanan { width: 603px; flex-shrink: 0; }
+  .kanan { width: 603px; flex-shrink: 0; display: flex; flex-direction: column; }
+  .kanan textarea { flex: 1; height: auto; min-height: 237px; }
 
   label { display: block; color: var(--hijau-tua); font-size: 20px; font-weight: 600; line-height: 28px; margin-bottom: 14px; }
   input, textarea {
@@ -61,6 +62,7 @@
   #popup { background: var(--bg); color: var(--hijau-tua); width: 436px; height: 315px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; }
   .ikon { width: 90px; height: 90px; border-radius: 50%; background: var(--hijau-tua); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
   #pesan { font-size: 24px; font-weight: 600; margin: 0; }
+  input[readonly] { opacity: 0.6; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -84,8 +86,13 @@
         <label for="masuk">Tanggal Obat Masuk</label>
         <input id="masuk" placeholder="dd/mm/yyyy">
 
-        <label for="keluar">Tanggal Obat Keluar</label>
-        <input id="keluar" placeholder="dd/mm/yyyy">
+        <div id="barisKeluar" style="display:none">
+          <label for="keluar">Tanggal Obat Keluar (terisi otomatis dari resep)</label>
+          <input id="keluar" placeholder="Belum pernah keluar" readonly>
+        </div>
+
+        <label for="exp">Tanggal Obat Kadaluwarsa</label>
+        <input id="exp" placeholder="dd/mm/yyyy">
       </div>
 
       <div class="kanan">
@@ -97,9 +104,6 @@
           </div>
           <div class="dropdown-daftar" id="dropDaftar"></div>
         </div>
-
-        <label for="exp">Tanggal Obat Kadaluwarsa</label>
-        <input id="exp" placeholder="dd/mm/yyyy">
 
         <label for="deskripsi">Deskripsi Obat</label>
         <textarea id="deskripsi" placeholder="Masukan deskripsi obat"></textarea>
@@ -205,6 +209,7 @@ async function simpan() {
 async function muatData() {
   if (!idEdit) return;
   document.getElementById("judul").textContent = "Edit Obat";
+  document.getElementById("barisKeluar").style.display = "block";   // tanggal keluar hanya tampil saat edit
   try {
     const res = await fetch(API + "/" + encodeURIComponent(idEdit));
     if (!res.ok) throw new Error();

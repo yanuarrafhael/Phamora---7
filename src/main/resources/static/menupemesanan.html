@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Pemesanan - Pharmora</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="sidebar.css">
+<link rel="stylesheet" href="tema.css">
+<script src="tema.js"></script>
+<style>
+  :root { --bg: #E6F8F5; --hijau-tua: #006B63; --tosca: #20BFA9; --putih: #FFFFFF; }
+  * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+  html, body { margin: 0; background: var(--bg); }
+  body { zoom: 0.75; overflow-x: hidden; }
+  .layout { display: flex; height: calc(100vh / 0.75); min-height: 900px; }
+
+  .konten { flex: 1; padding: 0 40px; min-width: 0; height: 100%; overflow: hidden; }
+  .sapaan { margin: 90px 0 0 0; font-size: 36px; font-weight: 600; color: #0b2a27; }
+  .kartu { background: var(--putih); width: 100%; margin-top: 50px; padding: 30px 40px 36px; height: 640px; display: flex; flex-direction: column; }
+  .kartu-atas { display: flex; justify-content: space-between; align-items: center; }
+  .kartu h1 { margin: 0; color: var(--hijau-tua); font-size: 40px; font-weight: 600; }
+
+  .tambah {
+    width: 300px; height: 68px; background: var(--hijau-tua); color: var(--putih); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px; font-weight: 600; text-decoration: none; transition: background 200ms ease-out;
+  }
+  .tambah:hover { background: var(--tosca); }
+
+  .cari { display: flex; align-items: center; gap: 14px; margin: 26px 0 34px; padding-left: 12px; }
+  .cari input { border: none; outline: none; font-size: 21px; color: #444; width: 400px; background: transparent; }
+  .cari input::placeholder { color: #777; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { background: var(--bg); color: var(--hijau-tua); font-size: 17px; font-weight: 600; text-align: left; height: 54px; padding: 0 14px; border-bottom: 2px solid #555; }
+  td { color: var(--hijau-tua); font-size: 17px; font-weight: 600; height: 58px; padding: 0 14px; border-bottom: 1px solid #555; }
+  tbody tr { transition: background 200ms ease-out; }
+  tbody tr:hover { background: #f1fbf9; }
+  .aksi { white-space: nowrap; }
+  .aksi svg { width: 28px; height: 28px; margin-right: 8px; cursor: pointer; vertical-align: middle; border-radius: 6px; padding: 3px; transition: background 200ms ease-out; }
+  .aksi svg:hover { background: #d8f3ee; }
+  .kosong { text-align: center; }
+
+  .halaman { margin-top: auto; display: flex; gap: 12px; justify-content: flex-end; }
+  .halaman button {
+    width: 56px; height: 56px; background: var(--putih); border: 1px solid var(--tosca); border-radius: 10px;
+    color: var(--hijau-tua); font-size: 22px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 200ms ease-out, color 200ms ease-out;
+  }
+  .halaman button:hover { background: var(--tosca); color: var(--putih); }
+  .halaman button svg { width: 20px; height: 20px; }
+
+  #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 10; }
+  #popup { background: var(--bg); color: var(--hijau-tua); width: 436px; height: 315px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; }
+  .ikon { width: 90px; height: 90px; border-radius: 50%; background: var(--hijau-tua); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
+  .ikon.polos { background: transparent; border-radius: 0; }
+  #pesan { font-size: 24px; font-weight: 600; margin: 0; color: var(--hijau-tua); }
+  select { appearance: none; border: 1px solid var(--tosca); border-radius: 8px; padding: 8px 36px 8px 14px; color: var(--hijau-tua); font-weight: 600; font-size: 15px; cursor: pointer; background: var(--putih) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0h10L5 6z' fill='%2320BFA9'/%3E%3C/svg%3E") no-repeat right 12px center; }
+  select:disabled { opacity: .6; cursor: default; }
+  select.sudah { color: #1e9e4a; border-color: #1e9e4a; opacity: 1; }
+  select.belum { color: #d93025; border-color: #d93025; }
+  select option { color: #006B63; }
+  .kartu { height: auto; min-height: 640px; }
+  td { height: 54px; }
+  .halaman { padding-top: 12px; }
+  td.sudah { color: #1e9e4a; }
+  td.belum { color: #d93025; }
+</style>
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar" id="sidebar"></aside>
+<main class="konten">
+  <div class="sapaan">Selamat Datang, Haechan Lee</div>
+  <section class="kartu">
+    <div class="kartu-atas"><h1>Data Pemesanan</h1><a class="tambah" href="pemesanan.html">+ &nbsp;Tambah Pemesanan</a></div>
+    <div class="cari"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#555" stroke-width="2.4" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg><input id="cari" placeholder="Cari supplier atau obat..." oninput="hal = 1; tampil()"></div>
+    <table><thead><tr><th>No</th><th>Nama Supplier</th><th>Tanggal</th><th>Nama Obat</th><th>Jumlah</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="isi"></tbody></table>
+    <div class="halaman" id="halaman"></div>
+  </section>
+</main>
+</div>
+<script src="sidebar.js"></script>
+<div id="overlay" onclick="tutupPopup()"><div id="popup"><div class="ikon" id="ikon"></div><p id="pesan"></p></div></div>
+
+<script>
+const IKON_CENTANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M8 25 L19 36 L40 13" stroke="#FFFFFF" stroke-width="5" stroke-linecap="square"/></svg>`;
+const IKON_SILANG = `<svg width="50" height="50" viewBox="0 0 48 48" fill="none"><path d="M10 10 L38 38 M38 10 L10 38" stroke="#FFFFFF" stroke-width="7" stroke-linecap="square"/></svg>`;
+function tampilPopup(teks, sukses) {
+  document.getElementById("ikon").innerHTML = sukses ? IKON_CENTANG : IKON_SILANG;
+  document.getElementById("pesan").textContent = teks;
+  document.getElementById("overlay").style.display = "flex";
+}
+const IKON_SAMPAH = `<svg width="90" height="90" viewBox="0 0 90 90" fill="none" stroke="#006B63" stroke-width="7" stroke-linejoin="round"><path d="M12 22 H78"/><rect x="34" y="10" width="22" height="12"/><path d="M18 22 V80 H72 V22"/><path d="M36 38 V64 M54 38 V64"/></svg>`;
+function tutupPopup() { document.getElementById("overlay").style.display = "none"; }
+const API = "http://localhost:8081/api/pemesanan";
+const PER_HALAMAN = 6;
+let semua = [], hal = 1;
+const aman = t => String(t ?? "-").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+async function muat() {
+  try {
+    const res = await fetch(API);
+    if (!res.ok) throw new Error();
+    semua = await res.json();
+    tampil();
+  } catch (e) { tampilPopup("Gagal memuat pemesanan", false); }
+}
+
+function tampil() {
+  const kata = document.getElementById("cari").value.toLowerCase();
+  const hasil = semua.filter(p => (p.NamaSupplier + " " + p.NamaObat).toLowerCase().includes(kata));
+  const total = Math.max(1, Math.ceil(hasil.length / PER_HALAMAN));
+  hal = Math.min(hal, total);
+  document.getElementById("isi").innerHTML = hasil.slice((hal - 1) * PER_HALAMAN, hal * PER_HALAMAN).map((p, i) => {
+    const sudah = p.Status === "Diterima";
+    return `<tr><td>${(hal - 1) * PER_HALAMAN + i + 1}</td><td>${aman(p.NamaSupplier)}</td><td>${aman(p.Tanggal)}</td><td>${aman(p.NamaObat)}</td><td>${aman(p.Jumlah)}</td>
+      <td class="${sudah ? "sudah" : "belum"}">${sudah ? "Sudah" : "Belum"}</td>
+      <td><span class="aksi"><span onclick="ubah('${aman(p.Id)}', ${sudah})"><svg viewBox="0 0 24 24" fill="none" stroke="#20BFA9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h13a2 2 0 0 0 2-2v-6"/><path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4z"/></svg></span><span onclick="hapus('${aman(p.Id)}')"><svg viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M8 6V4h8v2M5 6l1 15h12l1-15M10 11v6M14 11v6"/></svg></span></span></td></tr>`;
+  }).join("") || '<tr><td colspan="7">Data tidak ditemukan</td></tr>';
+  document.getElementById("halaman").innerHTML =
+    (hal > 1 ? '<button onclick="hal--; tampil()">‹</button>' : "") +
+    `<button>${hal}</button><button onclick="if (hal < ${total}) { hal++; tampil(); }">›</button>`;
+}
+
+async function kirim(url, method) {
+  const res = await fetch(url, { method });
+  const hasil = await res.json();
+  tampilPopup(hasil.pesan || "Gagal memproses data", res.ok);
+  const hapusOk = res.ok && method === "DELETE";
+  document.getElementById("ikon").className = "ikon" + (hapusOk ? " polos" : "");
+  if (hapusOk) {
+    document.getElementById("ikon").innerHTML = IKON_SAMPAH;
+    document.getElementById("pesan").textContent = "Data Berhasil Dihapus";
+  }
+  if (res.ok) setTimeout(tutupPopup, 2000);
+  muat();
+}
+function ubah(id, sudah) {
+  if (sudah) return tampilPopup("Pesanan sudah diterima, tidak bisa diubah", false);
+  location.href = "pemesanan.html?id=" + encodeURIComponent(id);
+}
+function hapus(id) { kirim(`${API}/${id}`, "DELETE"); }
+muat();
+</script>
+</body>
+</html>
