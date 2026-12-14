@@ -140,7 +140,7 @@
 
 <script src="sidebar.js"></script>
 <script>
-const API = "http://localhost:8081/api/obat";
+const API = "/api/obat";
 const PER_HALAMAN = 5;
 const BATAS_MENIPIS = 30;
 const BATAS_HARI = 90;
@@ -180,7 +180,7 @@ async function muat() {
     document.getElementById("isi").innerHTML = '<tr><td colspan="9" class="kosong">Gagal memuat data obat</td></tr>';
     return;
   }
-  try { resep = await (await fetch("http://localhost:8081/api/resep")).json(); } catch (e) { resep = []; }
+  try { resep = await (await fetch("/api/resep")).json(); } catch (e) { resep = []; }
   hitungKartu();
   tampil();
 }

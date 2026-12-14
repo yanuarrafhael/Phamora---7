@@ -137,7 +137,7 @@ async function simpan() {
     return;
   }
 
-  const url = "http://localhost:8081/api/supplier" + (idEdit ? "/" + encodeURIComponent(idEdit) : "");
+  const url = "/api/supplier" + (idEdit ? "/" + encodeURIComponent(idEdit) : "");
 
   try {
     const res = await fetch(url, {
@@ -167,7 +167,7 @@ async function muatData() {
   if (!idEdit) return;
   document.getElementById("judul").textContent = "Edit Supplier";
   try {
-    const res = await fetch("http://localhost:8081/api/supplier/" + encodeURIComponent(idEdit));
+    const res = await fetch("/api/supplier/" + encodeURIComponent(idEdit));
     if (!res.ok) throw new Error();
     const s = await res.json();
     document.getElementById("nama").value = s.NamaSupplier;

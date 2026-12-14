@@ -147,7 +147,7 @@ let RESEP = [];
 /* Format tiap obat: [nama, idKategori, stok, keterangan, tglKedaluwarsa]
    Data contoh di bawah. Untuk database, ganti isinya dengan:
 
-   const res = await fetch("http://localhost:8081/api/obat");
+   const res = await fetch("/api/obat");
    const data = await res.json();
    return data.map(o => [o.NamaObat, o.IdKategori, o.Stok, o.Keterangan, o.TglKedaluwarsa]);
 */
@@ -163,7 +163,7 @@ async function ambilObat() {
 
 async function ambilResep() {
   try {
-    const res = await fetch("http://localhost:8081/api/resep");
+    const res = await fetch("/api/resep");
     return await res.json();
   } catch (e) {
     return [];
