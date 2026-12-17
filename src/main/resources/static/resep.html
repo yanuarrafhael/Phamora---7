@@ -123,6 +123,7 @@
     margin-bottom: 24px;
   }
   #pesan { font-size: 24px; font-weight: 600; margin: 0; color: var(--hijau-tua); }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -244,7 +245,7 @@ async function muatObat() {
         <td>${i + 1}</td>
         <td>${o.NamaObat}</td>
         <td>${o.Stok}</td>
-        <td><input class="jumlah" data-id="${o.IdObat}" value="0"></td>`;
+        <td><input class="jumlah" type="number" min="0" max="${o.Stok}" step="1" data-id="${o.IdObat}" value="0"></td>`;
       tbody.appendChild(tr);
     });
   } catch (e) {
@@ -304,6 +305,21 @@ function tampilPopup(teks, sukses) {
 function tutupPopup() {
   document.getElementById("overlay").style.display = "none";
 }
+
+/* kolom jumlah obat: hanya bilangan bulat 0 sampai stok (0 = obat tidak diambil) */
+const tabelObat = document.getElementById("isiObat");
+tabelObat.addEventListener("keydown", e => {
+  if (e.target.matches(".jumlah") && ["e", "E", "+", "-", ".", ","].includes(e.key)) e.preventDefault();
+});
+tabelObat.addEventListener("input", e => {
+  const el = e.target;
+  if (!el.matches(".jumlah")) return;
+  if (!/^\d*$/.test(el.value)) el.value = el.value.replace(/\D.*$/, "");
+  if (el.value !== "" && Number(el.value) > Number(el.max)) el.value = el.max;  // tidak lebih dari stok
+});
+tabelObat.addEventListener("blur", e => {
+  if (e.target.matches(".jumlah") && e.target.value === "") e.target.value = 0;
+}, true);
 
 muatObat();
 </script>

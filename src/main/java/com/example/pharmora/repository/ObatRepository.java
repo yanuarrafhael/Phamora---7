@@ -20,7 +20,13 @@ public class ObatRepository {
         "o.Stok AS \"Stok\", TO_CHAR(o.TanggalObatMasuk, 'DD/MM/YYYY') AS \"TglMasuk\", " +
         "TO_CHAR(o.TanggalObatKeluar, 'DD/MM/YYYY') AS \"TglKeluar\", " +
         "TO_CHAR(o.TanggalExpired, 'DD/MM/YYYY') AS \"TglExpired\", " +
-        "TO_CHAR(o.TanggalExpired, 'YYYY-MM-DD') AS \"TglExpiredIso\", o.Deskripsi AS \"Deskripsi\" " +
+        "TO_CHAR(o.TanggalExpired, 'YYYY-MM-DD') AS \"TglExpiredIso\", o.Deskripsi AS \"Deskripsi\", " +
+        // daftar batch (JSON teks) yang masih punya stok, yang paling cepat kedaluwarsa di urutan pertama
+        "(SELECT COALESCE(json_agg(json_build_object('kode', b.idbatch, " +
+        "'masuk', TO_CHAR(b.tglmasuk, 'DD/MM/YYYY'), 'exp', TO_CHAR(b.tglexpired, 'DD/MM/YYYY'), " +
+        "'expIso', TO_CHAR(b.tglexpired, 'YYYY-MM-DD'), 'stok', b.stok) " +
+        "ORDER BY b.tglexpired, b.tglmasuk, b.idbatch), '[]'::json)::text " +
+        "FROM batch_obat b WHERE b.idobat = o.idobat AND b.stok > 0) AS \"Batch\" " +
         "FROM obat o LEFT JOIN kategori k ON k.IdKategori = o.IdKategori ";
 
     private final JdbcTemplate jdbc;
@@ -79,6 +85,11 @@ public class ObatRepository {
             keluar == null ? null : Timestamp.valueOf(keluar.atStartOfDay())
         );
 
+        // obat baru otomatis punya satu batch
+        jdbc.update("INSERT INTO batch_obat (idbatch, idobat, tglmasuk, tglexpired, stok) VALUES (?, ?, ?, ?, ?)",
+            id.trim() + "-" + masuk.format(java.time.format.DateTimeFormatter.ofPattern("ddMMyy")),
+            id, Date.valueOf(masuk), Date.valueOf(exp), stok);
+
         perbaruiJumlahKategori(kat);
     }
 
@@ -103,6 +114,11 @@ public class ObatRepository {
         );
 
         if (hasil > 0) {
+            // selisih stok dan tanggal kedaluwarsa dari form diterapkan ke batch yang paling baru
+            jdbc.update("UPDATE batch_obat SET stok = GREATEST(stok + (? - (SELECT COALESCE(SUM(stok), 0) FROM batch_obat WHERE idobat = ?)), 0), " +
+                "tglexpired = ? WHERE idbatch = (SELECT idbatch FROM batch_obat WHERE idobat = ? ORDER BY tglmasuk DESC, idbatch DESC LIMIT 1)",
+                stok, id, Date.valueOf(exp), id);
+
             // Perbarui kategori lama
             if (!kategoriLama.isEmpty()) {
                 perbaruiJumlahKategori(kategoriLama.get(0));

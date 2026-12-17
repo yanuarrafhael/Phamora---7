@@ -1,16 +1,15 @@
 package com.example.pharmora.service;
 
+import com.example.pharmora.model.Pemesanan;
+import com.example.pharmora.repository.PemesananRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.time.format.ResolverStyle;
 import java.util.List;
 import java.util.Map;
-
-import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
-
-import com.example.pharmora.model.Pemesanan;
-import com.example.pharmora.repository.PemesananRepository;
 
 // IllegalArgumentException = pesan untuk pengguna, transaksi ikut dibatalkan
 @Service
@@ -57,18 +56,27 @@ public class PemesananService {
             repo.hapusDetail(id);
         }
         repo.simpanDetail(id, obat.get(0).get("nama"), obat.get(0).get("kategori"), jumlah);
-        if ("Diterima".equals(data.status())) terima(id);
+        if ("Diterima".equals(data.status())) terima(id, tanggalExpired(data.expired()));
     }
 
     @Transactional
-    public void terima(String id) {
+    public void terima(String id, LocalDate expired) {
+        if (expired == null || !expired.isAfter(LocalDate.now())) {
+            throw new IllegalArgumentException("Tanggal kedaluwarsa harus setelah hari ini");
+        }
         if (!repo.tandaiDiterima(id)) throw new IllegalArgumentException("Pesanan sudah diterima atau tidak ditemukan");
         for (Map<String, Object> d : repo.detail(id)) {
-            if (!repo.tambahStok(d.get("nama"), d.get("jumlah"))) {
-                throw new IllegalArgumentException("Obat tidak ditemukan: " + d.get("nama"));
-            }
+            repo.terimaBatch(String.valueOf(d.get("idobat")), ((Number) d.get("jumlah")).intValue(), expired, id);
         }
         repo.sinkronKategori();
+    }
+
+    private LocalDate tanggalExpired(String teks) {
+        try {
+            return LocalDate.parse(teks == null ? "" : teks, TGL);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Tanggal kedaluwarsa wajib diisi (dd/mm/yyyy) kalau status Sudah");
+        }
     }
 
     @Transactional

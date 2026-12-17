@@ -76,6 +76,7 @@
   /* skala sama dengan halaman lain */
   body { zoom: 0.75; overflow-x: hidden; min-height: calc(100vh / 0.75); }
   .tombol { margin: 20px 0; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 1; height: 40px; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -89,8 +90,9 @@
   <label for="supplier">Nama Supplier</label><select id="supplier"></select>
   <label for="tanggal">Tanggal Pemesanan</label><input id="tanggal" placeholder="dd/mm/yyyy">
   <label for="obat">Nama Obat</label><input id="obat" placeholder="Masukan nama obat">
-  <label for="jumlah">Jumlah</label><input id="jumlah" type="text" inputmode="numeric" placeholder="Contoh : 10" oninput="this.value = this.value.replace(/\D/g, '')">
+  <label for="jumlah">Jumlah</label><input id="jumlah" type="number" min="1" max="999999" step="1" placeholder="Contoh : 10">
   <label for="status">Status</label><select id="status"><option value="">Pilih Status</option><option value="Belum">Belum</option><option value="Diterima">Sudah</option></select>
+  <label for="expired">Tanggal Kedaluwarsa (isi jika status Sudah)</label><input id="expired" placeholder="dd/mm/yyyy">
   <div class="tombol"><button class="batal" onclick="location.href='menupemesanan.html'">Batal</button><button class="simpan" onclick="simpan()">Simpan</button></div>
 </main>
 <div id="overlay" onclick="tutupPopup()"><div id="popup"><div class="ikon" id="ikon"></div><p id="pesan"></p></div></div>
@@ -151,8 +153,9 @@ async function simpan() {
   const tombol = document.querySelector(".simpan");
   if (tombol.disabled) return;
   const data = {};
-  ["supplier", "tanggal", "obat", "jumlah", "status"].forEach(n => data[n] = el(n).value.trim());
-  if (Object.values(data).some(v => !v)) return tampilPopup("Lengkapi Data Terlebih Dahulu", false);
+  ["supplier", "tanggal", "obat", "jumlah", "status", "expired"].forEach(n => data[n] = el(n).value.trim());
+  if (["supplier", "tanggal", "obat", "jumlah", "status"].some(n => !data[n])) return tampilPopup("Lengkapi Data Terlebih Dahulu", false);
+  if (data.status === "Diterima" && !data.expired) return tampilPopup("Isi tanggal kedaluwarsa kalau status Sudah", false);
   tombol.disabled = true;
   try {
     const res = await fetch(id ? API + "/" + encodeURIComponent(id) : API,
@@ -163,6 +166,14 @@ async function simpan() {
     setTimeout(() => location.href = "menupemesanan.html", 1500);
   } catch (e) { tombol.disabled = false; tampilPopup("Tidak dapat terhubung ke server", false); }
 }
+const jumlah = el("jumlah");
+jumlah.addEventListener("keydown", e => { if (["e", "E", "+", "-", ".", ","].includes(e.key)) e.preventDefault(); });
+jumlah.addEventListener("input", () => {
+  if (!/^\d*$/.test(jumlah.value)) jumlah.value = jumlah.value.replace(/\D.*$/, "");
+  if (jumlah.value.length > 6) jumlah.value = jumlah.value.slice(0, 6);
+});
+jumlah.addEventListener("blur", () => { if (jumlah.value !== "" && Number(jumlah.value) < 1) jumlah.value = 1; });
+
 el("tanggal").value = new Date().toLocaleDateString("en-GB"); // otomatis tanggal hari ini
 muat().catch(() => tampilPopup("Gagal memuat pilihan", false));
 </script>

@@ -41,12 +41,6 @@ public class PemesananController {
         return Map.of("pesan", "Data berhasil diubah");
     }
 
-    @PutMapping("/{id}/terima")
-    public Map<String, String> terima(@PathVariable String id) {
-        service.terima(id);
-        return Map.of("pesan", "Pesanan diterima");
-    }
-
     @DeleteMapping("/{id}")
     public Map<String, String> hapus(@PathVariable String id) {
         service.hapus(id);

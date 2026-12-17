@@ -1,12 +1,12 @@
 package com.example.pharmora.repository;
 
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
 import java.sql.Date;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-
-import org.springframework.jdbc.core.JdbcTemplate;
-import org.springframework.stereotype.Repository;
 
 @Repository
 public class PemesananRepository {
@@ -58,7 +58,7 @@ public class PemesananRepository {
 
     public List<Map<String, Object>> detail(String id) {
         return jdbc.queryForList(
-            "SELECT NamaObat AS \"nama\", JumlahMasuk AS \"jumlah\" FROM detail_pemesanan WHERE IdPemesanan = ?", id);
+            "SELECT IdObat AS \"idobat\", NamaObat AS \"nama\", JumlahMasuk AS \"jumlah\" FROM detail_pemesanan WHERE IdPemesanan = ?", id);
     }
 
     public void hapusDetail(String id) {
@@ -73,8 +73,15 @@ public class PemesananRepository {
         return jdbc.update("UPDATE pemesanan SET Status = 'Diterima' WHERE IdPemesanan = ? AND Status = 'Belum'", id) > 0;
     }
 
-    public boolean tambahStok(Object nama, Object jumlah) {
-        return jdbc.update("UPDATE obat SET Stok = Stok + ? WHERE NamaObat = ?", jumlah, nama) > 0;
+    // tiap barang yang diterima menjadi batch baru dengan kode IdObat-DDMMYY
+    public void terimaBatch(String idObat, int jumlah, LocalDate expired, String idPemesanan) {
+        String dasar = idObat.trim() + "-" + LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("ddMMyy"));
+        Integer n = jdbc.queryForObject("SELECT COUNT(*) FROM batch_obat WHERE idbatch LIKE ?", Integer.class, dasar + "%");
+        String id = (n == null || n == 0) ? dasar : dasar + "-" + (n + 1);
+        jdbc.update("INSERT INTO batch_obat (idbatch, idobat, tglmasuk, tglexpired, stok, idpemesanan) VALUES (?, ?, CURRENT_DATE, ?, ?, ?)",
+            id, idObat, Date.valueOf(expired), jumlah, idPemesanan);
+        jdbc.update("UPDATE obat SET Stok = Stok + ? WHERE IdObat = ?", jumlah, idObat);
+        jdbc.update("UPDATE obat SET TanggalExpired = (SELECT MIN(tglexpired) FROM batch_obat WHERE idobat = ? AND stok > 0) WHERE IdObat = ?", idObat, idObat);
     }
 
     public void sinkronKategori() {

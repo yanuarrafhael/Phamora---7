@@ -71,6 +71,25 @@
   .ikon { width: 90px; height: 90px; border-radius: 50%; background: var(--hijau-tua); display: flex; align-items: center; justify-content: center; margin-bottom: 24px; }
   .ikon.polos { background: transparent; border-radius: 0; }
   #pesan { font-size: 24px; font-weight: 600; margin: 0; }
+  /* Kolom Batch */
+  .pb { display: inline-block; padding: 2px 9px; margin: 2px 4px 2px 0; border-radius: 10px; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+  .pb.lama { background: #FFE7D1; color: #B35100; }
+  .pb.baru { background: #D8F3EE; color: #006B63; }
+  .pb.satu { background: #E6F8F5; color: #006B63; }
+  .pb.exp  { background: #FADBD8; color: #C0392B; }
+  #overlayBatch { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 11; }
+  #kotakBatch { background: var(--bg); width: 640px; padding: 28px 30px; border-radius: 12px; }
+  #kotakBatch h2 { margin: 0 0 6px; color: var(--hijau-tua); font-size: 24px; }
+  #kotakBatch p { margin: 0 0 16px; font-size: 13px; color: var(--hijau-tua); }
+  #kotakBatch table { width: 100%; border-collapse: collapse; background: var(--putih); border-radius: 8px; }
+  #kotakBatch th, #kotakBatch td { height: auto; padding: 9px 10px; font-size: 14px; }
+  .tombol-batch { display: flex; justify-content: flex-end; margin-top: 18px; }
+  .tombol-batch button { width: 120px; height: 40px; border: none; border-radius: 8px; background: var(--tosca); color: var(--putih); font-size: 15px; font-weight: 600; cursor: pointer; }
+  html[data-tema="gelap"] #kotakBatch { background: #008F83; }
+  html[data-tema="gelap"] #kotakBatch h2, html[data-tema="gelap"] #kotakBatch p { color: #FFFFFF; }
+  html[data-tema="gelap"] #kotakBatch table { background: transparent; }
+  html[data-tema="gelap"] #kotakBatch th, html[data-tema="gelap"] #kotakBatch td { background: transparent; color: #FFFFFF; border-bottom: 1px solid rgba(255,255,255,0.35); }
+  html[data-tema="gelap"] .tombol-batch button { background: #006B63; }
 </style>
 </head>
 <body>
@@ -82,10 +101,6 @@
       <div class="bar">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="M15 15 L21 21"/></svg>
         <input id="cari" placeholder="Cari obat..." oninput="halaman = 1; tampil()">
-        <div class="lonceng" onclick="toggleNotif()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="#000"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>
-        </div>
-        <div class="notif" id="notif"></div>
       </div>
     </div>
     <div class="sapaan">Selamat Datang, Haechan Lee</div>
@@ -119,12 +134,12 @@
       <table>
         <thead>
           <tr>
-            <th style="width:4%">NO</th><th style="width:16%">Nama Obat</th><th style="width:11%">Kategori</th>
-            <th style="width:6%">Stok</th><th style="width:11%">Status</th><th style="width:15%">Tanggal Obat Masuk</th>
-            <th style="width:15%">Tanggal Obat Keluar</th><th style="width:13%">Tanggal Obat EXP</th><th style="width:9%">Aksi</th>
+            <th style="width:4%">NO</th><th style="width:14%">Nama Obat</th><th style="width:16%">Batch</th>
+            <th style="width:10%">Kategori</th><th style="width:6%">Stok</th><th style="width:10%">Status</th>
+            <th style="width:11%">Tanggal Obat Masuk</th><th style="width:11%">Tanggal Obat Keluar</th><th style="width:11%">Tanggal Obat EXP</th><th style="width:7%">Aksi</th>
           </tr>
         </thead>
-        <tbody id="isi"><tr><td colspan="9" class="kosong">Memuat data...</td></tr></tbody>
+        <tbody id="isi"><tr><td colspan="10" class="kosong">Memuat data...</td></tr></tbody>
       </table>
       <div class="halaman" id="halaman"></div>
     </section>
@@ -135,6 +150,18 @@
   <div id="popup">
     <div class="ikon" id="ikon"></div>
     <p id="pesan"></p>
+  </div>
+</div>
+
+<div id="overlayBatch" onclick="if (event.target === this) tutupBatch()">
+  <div id="kotakBatch">
+    <h2 id="judulBatch">Batch Obat</h2>
+    <p>Obat keluar diambil dari batch yang paling cepat kedaluwarsa lebih dulu (Lama), baru batch berikutnya (Baru). Batch yang sudah kedaluwarsa tidak dipakai.</p>
+    <table>
+      <thead><tr><th>Kode Batch</th><th>Tgl Masuk</th><th>Kedaluwarsa</th><th>Stok</th><th>Penanda</th></tr></thead>
+      <tbody id="isiBatch"></tbody>
+    </table>
+    <div class="tombol-batch"><button onclick="tutupBatch()">Tutup</button></div>
   </div>
 </div>
 
@@ -177,7 +204,7 @@ async function muat() {
   try {
     semua = await (await fetch(API)).json();
   } catch (e) {
-    document.getElementById("isi").innerHTML = '<tr><td colspan="9" class="kosong">Gagal memuat data obat</td></tr>';
+    document.getElementById("isi").innerHTML = '<tr><td colspan="10" class="kosong">Gagal memuat data obat</td></tr>';
     return;
   }
   try { resep = await (await fetch("/api/resep")).json(); } catch (e) { resep = []; }
@@ -194,11 +221,6 @@ function hitungKartu() {
   document.getElementById("n-kedaluwarsa").textContent = semua.filter(hampir).length;
   document.getElementById("n-resep").textContent       = resep.length;
   document.getElementById("ket-resep").textContent     = belum + " Belum Selesai";
-  document.getElementById("notif").innerHTML = `
-    <div><b>${semua.filter(menipis).length} obat</b> stok menipis</div>
-    <div><b>${lewat} obat</b> sudah kedaluwarsa</div>
-    <div><b>${segera} obat</b> akan kedaluwarsa dalam ${BATAS_HARI} hari</div>
-    <div><b>${belum} resep</b> belum selesai</div>`;
 }
 
 function pilih(jenis) {
@@ -208,6 +230,58 @@ function pilih(jenis) {
   halaman = 1;
   tampil();
 }
+
+/* ===== Batch: penanda stok lama dan stok baru ===== */
+function batchObat(o) {
+  try { return JSON.parse(o.Batch || "[]"); } catch (e) { return []; }
+}
+
+// Batch sudah diurutkan dari yang paling cepat kedaluwarsa (itu yang dipakai lebih dulu)
+function penandaBatch(daftar) {
+  const hari = new Date().toLocaleDateString("sv-SE");   // yyyy-mm-dd, waktu setempat
+  const aktif = daftar.filter(b => b.expIso >= hari);
+  let urut = 0;
+  return daftar.map(b => {
+    if (b.expIso < hari) return [b, "Kedaluwarsa", "exp"];
+    urut++;
+    if (aktif.length === 1) return [b, "Aktif", "satu"];
+    return urut === 1 ? [b, "Lama", "lama"] : [b, "Baru", "baru"];
+  });
+}
+
+function selBatch(o) {
+  const frag = document.createDocumentFragment();
+  const daftar = penandaBatch(batchObat(o));
+  if (!daftar.length) { frag.append("-"); return frag; }
+  daftar.forEach(([b, label, kelas]) => {
+    const s = document.createElement("span");
+    s.className = "pb " + kelas;
+    s.textContent = label + " · " + b.stok;
+    s.title = b.kode + " | masuk " + b.masuk + " | kedaluwarsa " + b.exp;
+    s.onclick = () => bukaBatch(o);
+    frag.appendChild(s);
+  });
+  return frag;
+}
+
+function bukaBatch(o) {
+  document.getElementById("judulBatch").textContent = "Batch " + o.NamaObat;
+  const tb = document.getElementById("isiBatch");
+  tb.innerHTML = "";
+  const daftar = penandaBatch(batchObat(o));
+  if (!daftar.length) tb.innerHTML = '<tr><td colspan="5">Tidak ada stok batch</td></tr>';
+  daftar.forEach(([b, label]) => {
+    const tr = document.createElement("tr");
+    [b.kode, b.masuk, b.exp, b.stok, label].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    tb.appendChild(tr);
+  });
+  document.getElementById("overlayBatch").style.display = "flex";
+}
+function tutupBatch() { document.getElementById("overlayBatch").style.display = "none"; }
 
 function tampil() {
   const kata = document.getElementById("cari").value.trim().toLowerCase();
@@ -224,16 +298,16 @@ function tampil() {
   const mulai = (halaman - 1) * PER_HALAMAN;
   const tbody = document.getElementById("isi");
   tbody.innerHTML = "";
-  if (hasil.length === 0) tbody.innerHTML = '<tr><td colspan="9" class="kosong">Data tidak ditemukan</td></tr>';
+  if (hasil.length === 0) tbody.innerHTML = '<tr><td colspan="10" class="kosong">Data tidak ditemukan</td></tr>';
 
   hasil.slice(mulai, mulai + PER_HALAMAN).forEach((o, i) => {
     const st = statusObat(o);
     const tr = document.createElement("tr");
-    [mulai + i + 1, o.NamaObat, o.NamaKategori, o.Stok, st[0], o.TglMasuk || "-", o.TglKeluar || "-", o.TglExpired || "-"]
+    [mulai + i + 1, o.NamaObat, null, o.NamaKategori, o.Stok, st[0], o.TglMasuk || "-", o.TglKeluar || "-", o.TglExpired || "-"]
       .forEach((n, k) => {
         const td = document.createElement("td");
-        td.textContent = n;
-        if (k === 4) td.className = st[1];
+        if (k === 2) td.appendChild(selBatch(o)); else td.textContent = n;
+        if (k === 5) td.className = st[1];
         tr.appendChild(td);
       });
     const aksi = document.createElement("td");
@@ -287,13 +361,6 @@ function tutupPopup() {
   clearTimeout(timerPopup);
   document.getElementById("overlay").style.display = "none";
 }
-
-function toggleNotif() { document.getElementById("notif").classList.toggle("buka"); }
-document.addEventListener("click", e => {
-  if (!e.target.closest(".lonceng") && !e.target.closest(".notif")) {
-    document.getElementById("notif").classList.remove("buka");
-  }
-});
 
 muat();
 </script>
