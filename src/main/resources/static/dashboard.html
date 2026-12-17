@@ -58,10 +58,10 @@
   .halaman { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 0 0; }
   .halaman button {
     width: 40px; height: 40px; background: var(--putih); border: 1px solid #dff1ee; border-radius: 8px;
-    color: #222; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    color: #222; font-size: 14px; cursor: pointer; display: flex; align-items: center; justify-content: center;
     transition: background 200ms ease-out, color 200ms ease-out;
   }
-  .halaman button:hover, .halaman button.aktif { background: var(--tosca); color: var(--putih); }
+  .halaman button:hover { background: var(--tosca); color: var(--putih); }
   .halaman button svg { width: 16px; height: 16px; }
 
   #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 10; }
@@ -294,17 +294,10 @@ function tampil() {
     }).join("");
   }
 
-  let nav = "";
-  if (total > 1) {
-    if (hal > 1) nav += `<button onclick="pindah(${hal - 1})">${PANAH_KIRI}</button>`;
-    for (let i = 1; i <= total; i++) {
-      nav += `<button class="${i === hal ? 'aktif' : ''}" onclick="pindah(${i})">${i}</button>`;
-    }
-    if (hal < total) nav += `<button onclick="pindah(${hal + 1})">${PANAH_KANAN}</button>`;
-  } else {
-    nav = `<button class="aktif">1</button>`;
-  }
-  document.getElementById("halaman").innerHTML = nav;
+  document.getElementById("halaman").innerHTML =
+    (hal > 1 ? `<button onclick="pindah(${hal - 1})">${PANAH_KIRI}</button>` : "") +
+    `<button>${hal}</button>` +
+    (hal < total ? `<button onclick="pindah(${hal + 1})">${PANAH_KANAN}</button>` : "");
 }
 
 function toggleNotif() { document.getElementById("notif").classList.toggle("buka"); }
