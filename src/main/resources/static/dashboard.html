@@ -14,7 +14,7 @@
   body { zoom: 0.75; overflow-x: hidden; }
   .layout { display: flex; height: calc(100vh / 0.75); min-height: 900px; }
 
-  .konten { flex: 1; padding: 35px 40px 50px 27px; min-width: 0; }
+  .konten { flex: 1; padding: 35px 40px 50px 27px; min-width: 0; overflow-y: auto; }
 
   .bar { position: relative; width: 760px; max-width: 100%; height: 34px; background: var(--putih); border-radius: 8px;
          display: flex; align-items: center; padding: 0 12px; gap: 10px; }
@@ -83,10 +83,10 @@
       <div class="stat" id="k-semua" onclick="pilih('semua')">
         <div class="judul">Total Obat</div>
         <div class="baris"><div class="angka" id="n-semua">0</div></div>
-        <div class="ket">+ 1 bulan lalu</div>
+        <div class="ket" id="ket-obat">Memuat...</div>
       </div>
 
-            <div class="stat oranye" id="k-menipis" onclick="pilih('menipis')">
+      <div class="stat oranye" id="k-menipis" onclick="pilih('menipis')">
         <div class="judul">Stok menipis</div>
         <div class="baris">
           <div class="angka" id="n-menipis">0</div>
@@ -138,35 +138,57 @@
 
 <script src="sidebar.js"></script>
 <script>
-const NAMA_KATEGORI = { KT001: "Analgestik", KT002: "Antibiotik", KT003: "Vitamin" };
 const BATAS_MENIPIS = 30;   // stok sampai angka ini dianggap menipis
 const BATAS_HARI = 90;      // sisa hari sampai angka ini dianggap mau kedaluwarsa
 let OBAT = [];
 let RESEP = [];
+let RINGKASAN = null;
 
-/* Format tiap obat: [nama, idKategori, stok, keterangan, tglKedaluwarsa]
-   Data contoh di bawah. Untuk database, ganti isinya dengan:
+function aman(v) {
+  return String(v == null ? "" : v)
+    .replace(/&/g, "&" + "amp;")
+    .replace(/</g, "&" + "lt;")
+    .replace(/>/g, "&" + "gt;")
+    .replace(/"/g, "&" + "quot;")
+    .replace(/'/g, "&" + "#39;");
+}
 
-   const res = await fetch("/api/obat");
-   const data = await res.json();
-   return data.map(o => [o.NamaObat, o.IdKategori, o.Stok, o.Keterangan, o.TglKedaluwarsa]);
-*/
 async function ambilObat() {
-  return [
-    ["Biogesic",        "KT001", 45, "Obat bebas",   "2027-08-15"],
-    ["Cefadroxil",      "KT002", 30, "Resep dokter", "2027-01-10"],
-    ["Sangobion",       "KT003", 40, "Suplemen",     "2026-12-20"],
-    ["Vitamin C 400mg", "KT003", 43, "Suplemen",     "2028-03-01"],
-    ["Cefixime 100mg",  "KT002", 42, "Resep dokter", "2026-11-05"]
-  ];
+  try {
+    const res = await fetch("/api/obat");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    return data.map(o => [
+      o.NamaObat || "",
+      o.NamaKategori || o.IdKategori || "-",
+      Number(o.Stok || 0),
+      o.Deskripsi || "-",
+      o.TglExpiredIso || null
+    ]);
+  } catch (e) {
+    console.error("Gagal mengambil obat:", e);
+    return [];
+  }
 }
 
 async function ambilResep() {
   try {
     const res = await fetch("/api/resep");
+    if (!res.ok) throw new Error("HTTP " + res.status);
     return await res.json();
   } catch (e) {
+    console.error("Gagal mengambil resep:", e);
     return [];
+  }
+}
+
+async function ambilRingkasan() {
+  try {
+    const res = await fetch("/api/dashboard/summary");
+    if (!res.ok) return null;
+    return await res.json();
+  } catch (e) {
+    return null;
   }
 }
 
@@ -187,6 +209,7 @@ function statusObat(o) {
   if (habis(o)) return ["Habis", "habis"];
   if (sudahLewat(o)) return ["Kedaluwarsa", "habis"];
   if (hampir(o)) return ["Mau kedaluwarsa", "mau"];
+  if (menipis(o)) return ["Menipis", "mau"];
   return ["Tersedia", ""];
 }
 
@@ -196,15 +219,17 @@ function hitungKartu() {
   const belum = RESEP.filter(r => (r.Status || "").toLowerCase() === "belum").length;
   const lewat = OBAT.filter(sudahLewat).length;
   const segera = OBAT.filter(hampir).length - lewat;
+  const jmlMenipis = OBAT.filter(menipis).length;
 
-  document.getElementById("n-semua").textContent        = OBAT.length;
-  document.getElementById("n-menipis").textContent      = OBAT.filter(menipis).length;
-  document.getElementById("n-kedaluwarsa").textContent  = OBAT.filter(hampir).length;
-  document.getElementById("n-resep").textContent        = RESEP.length;
-  document.getElementById("ket-resep").textContent      = belum + " belum selesai";
+  document.getElementById("n-semua").textContent       = RINGKASAN ? RINGKASAN.totalObat : OBAT.length;
+  document.getElementById("ket-obat").textContent      = RINGKASAN ? RINGKASAN.catatanTotalObat : (OBAT.length + " obat terdaftar");
+  document.getElementById("n-menipis").textContent     = RINGKASAN ? RINGKASAN.stokMenipis : jmlMenipis;
+  document.getElementById("n-kedaluwarsa").textContent = RINGKASAN ? RINGKASAN.mauKadaluwarsa : OBAT.filter(hampir).length;
+  document.getElementById("n-resep").textContent       = RINGKASAN ? RINGKASAN.totalResep : RESEP.length;
+  document.getElementById("ket-resep").textContent     = RINGKASAN ? RINGKASAN.catatanResep : (belum + " belum selesai");
 
   document.getElementById("notif").innerHTML = `
-    <div><b>${OBAT.filter(menipis).length} obat</b> stok menipis, perlu restok</div>
+    <div><b>${jmlMenipis} obat</b> stok menipis, perlu restok</div>
     <div><b>${lewat} obat</b> sudah kedaluwarsa</div>
     <div><b>${segera} obat</b> akan kedaluwarsa dalam ${BATAS_HARI} hari</div>
     <div><b>${belum} resep</b> belum selesai</div>`;
@@ -234,11 +259,11 @@ function tampil() {
     return `
     <tr>
       <td>${i + 1}</td>
-      <td>${o[0]}</td>
-      <td>${NAMA_KATEGORI[o[1]] || o[1]}</td>
+      <td>${aman(o[0])}</td>
+      <td>${aman(o[1])}</td>
       <td>${o[2]}</td>
       <td class="${st[1]}">${st[0]}</td>
-      <td>${o[3]}</td>
+      <td>${aman(o[3])}</td>
     </tr>`;
   }).join("");
 }
@@ -257,8 +282,10 @@ function tampilPopup(teks) {
 function tutupPopup() { document.getElementById("overlay").style.display = "none"; }
 
 (async function () {
-  OBAT = await ambilObat();
-  RESEP = await ambilResep();
+  const [obat, resep, ringkasan] = await Promise.all([ambilObat(), ambilResep(), ambilRingkasan()]);
+  OBAT = obat;
+  RESEP = resep;
+  RINGKASAN = ringkasan;
   hitungKartu();
   tampil();
 })();
