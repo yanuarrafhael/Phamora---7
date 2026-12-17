@@ -10,11 +10,11 @@
 <style>
   :root { --bg: #E6F8F5; --hijau-tua: #006B63; --tosca: #20BFA9; --putih: #FFFFFF; --oranye: #F26A1B; }
   * { box-sizing: border-box; font-family: 'Poppins', sans-serif; }
-  html, body { margin: 0; background: var(--bg); }
-  body { zoom: 0.75; overflow-x: hidden; }
-  .layout { display: flex; height: calc(100vh / 0.75); min-height: 900px; }
+  html, body { margin: 0; background: var(--bg); overflow: hidden; }
+  body { zoom: 0.75; overflow: hidden; }
+  .layout { display: flex; height: calc(100vh / 0.75); min-height: 900px; overflow: hidden; }
 
-  .konten { flex: 1; padding: 35px 40px 50px 27px; min-width: 0; overflow-y: auto; }
+  .konten { flex: 1; padding: 28px 40px 24px 27px; min-width: 0; overflow: hidden; }
 
   .bar { position: relative; width: 760px; max-width: 100%; height: 34px; background: var(--putih); border-radius: 8px;
          display: flex; align-items: center; padding: 0 12px; gap: 10px; }
@@ -29,9 +29,9 @@
   .notif div:last-child { border-bottom: none; }
   .notif b { color: var(--oranye); }
 
-  .sapaan { margin: 30px 0 0 0; font-size: 36px; font-weight: 600; color: #000; }
+  .sapaan { margin: 22px 0 0 0; font-size: 36px; font-weight: 600; color: #000; }
 
-  .kartu-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 33px; margin: 60px 0 0 0; }
+  .kartu-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 33px; margin: 30px 0 0 0; }
   .stat {
     height: 143px; background: var(--putih); border: 3px solid #000; border-radius: 22px;
     padding: 20px 22px; cursor: pointer;
@@ -45,15 +45,24 @@
   .stat .angka { font-size: 28px; font-weight: 600; color: #000; }
   .stat .ket { font-size: 11px; font-weight: 600; color: var(--tosca); }
 
-  .panel { background: var(--putih); border-radius: 0; margin: 62px 0 0 0; padding: 34px 22px 40px; width: 100%; }
+  .panel { background: var(--putih); border-radius: 0; margin: 32px 0 0 0; padding: 24px 22px 20px; width: 100%; }
   table { width: 100%; border-collapse: collapse; }
-  th { background: var(--bg); color: var(--hijau-tua); font-size: 20px; font-weight: 600; text-align: left; height: 51px; padding: 0 10px; border-bottom: 2px solid #777; }
-  td { color: var(--hijau-tua); font-size: 20px; font-weight: 600; height: 51px; padding: 0 10px; border-bottom: 1px solid #777; }
+  th { background: var(--bg); color: var(--hijau-tua); font-size: 20px; font-weight: 600; text-align: left; height: 48px; padding: 0 10px; border-bottom: 2px solid #777; }
+  td { color: var(--hijau-tua); font-size: 19px; font-weight: 600; height: 50px; padding: 6px 10px; border-bottom: 1px solid #777; }
   tbody tr { transition: background 200ms ease-out; }
   tbody tr:hover { background: #f1fbf9; }
   .habis { color: #c0392b; }
   .mau { color: var(--oranye); }
   .kosong { text-align: center; }
+
+  .halaman { display: flex; gap: 10px; justify-content: flex-end; padding: 14px 0 0; }
+  .halaman button {
+    width: 40px; height: 40px; background: var(--putih); border: 1px solid #dff1ee; border-radius: 8px;
+    color: #222; font-size: 14px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: background 200ms ease-out, color 200ms ease-out;
+  }
+  .halaman button:hover, .halaman button.aktif { background: var(--tosca); color: var(--putih); }
+  .halaman button svg { width: 16px; height: 16px; }
 
   #overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 10; }
   #popup { background: var(--bg); color: var(--hijau-tua); width: 436px; height: 315px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center; cursor: pointer; }
@@ -70,7 +79,7 @@
       <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.6" stroke-linecap="round">
         <circle cx="10" cy="10" r="7"/><path d="M15 15 L21 21"/>
       </svg>
-      <input id="cari" placeholder="Pencarian...." oninput="tampil()">
+      <input id="cari" placeholder="Pencarian...." oninput="hal = 1; tampil()">
       <div class="lonceng" onclick="toggleNotif()">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="#000"><path d="M12 22a2.5 2.5 0 0 0 2.4-2h-4.8A2.5 2.5 0 0 0 12 22zm7-6V11a7 7 0 0 0-5-6.7V3a2 2 0 0 0-4 0v1.3A7 7 0 0 0 5 11v5l-2 2v1h18v-1z"/></svg>
       </div>
@@ -123,6 +132,7 @@
         </thead>
         <tbody id="isi"></tbody>
       </table>
+      <div class="halaman" id="halaman"></div>
     </section>
   </main>
 </div>
@@ -138,11 +148,16 @@
 
 <script src="sidebar.js"></script>
 <script>
+const PER_HALAMAN = 7;
 const BATAS_MENIPIS = 30;   // stok sampai angka ini dianggap menipis
 const BATAS_HARI = 90;      // sisa hari sampai angka ini dianggap mau kedaluwarsa
+const PANAH_KIRI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
+const PANAH_KANAN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
+
 let OBAT = [];
 let RESEP = [];
 let RINGKASAN = null;
+let hal = 1;
 
 function aman(v) {
   return String(v == null ? "" : v)
@@ -237,8 +252,14 @@ function hitungKartu() {
 
 function pilih(jenis) {
   filter = (filter === jenis && jenis !== "semua") ? "semua" : jenis;
+  hal = 1;
   ["semua", "menipis", "kedaluwarsa"].forEach(j =>
     document.getElementById("k-" + j).classList.toggle("aktif", filter === j && filter !== "semua"));
+  tampil();
+}
+
+function pindah(n) {
+  hal = n;
   tampil();
 }
 
@@ -249,23 +270,41 @@ function tampil() {
     const cocokFilter = filter === "semua" ? true : filter === "menipis" ? menipis(o) : hampir(o);
     return cocokNama && cocokFilter;
   });
+
+  const total = Math.max(1, Math.ceil(hasil.length / PER_HALAMAN));
+  if (hal > total) hal = total;
+  const mulai = (hal - 1) * PER_HALAMAN;
+  const potong = hasil.slice(mulai, mulai + PER_HALAMAN);
+
   const tbody = document.getElementById("isi");
-  if (hasil.length === 0) {
+  if (potong.length === 0) {
     tbody.innerHTML = '<tr><td colspan="6" class="kosong">Data tidak ditemukan</td></tr>';
-    return;
+  } else {
+    tbody.innerHTML = potong.map((o, i) => {
+      const st = statusObat(o);
+      return `
+      <tr>
+        <td>${mulai + i + 1}</td>
+        <td>${aman(o[0])}</td>
+        <td>${aman(o[1])}</td>
+        <td>${o[2]}</td>
+        <td class="${st[1]}">${st[0]}</td>
+        <td>${aman(o[3])}</td>
+      </tr>`;
+    }).join("");
   }
-  tbody.innerHTML = hasil.map((o, i) => {
-    const st = statusObat(o);
-    return `
-    <tr>
-      <td>${i + 1}</td>
-      <td>${aman(o[0])}</td>
-      <td>${aman(o[1])}</td>
-      <td>${o[2]}</td>
-      <td class="${st[1]}">${st[0]}</td>
-      <td>${aman(o[3])}</td>
-    </tr>`;
-  }).join("");
+
+  let nav = "";
+  if (total > 1) {
+    if (hal > 1) nav += `<button onclick="pindah(${hal - 1})">${PANAH_KIRI}</button>`;
+    for (let i = 1; i <= total; i++) {
+      nav += `<button class="${i === hal ? 'aktif' : ''}" onclick="pindah(${i})">${i}</button>`;
+    }
+    if (hal < total) nav += `<button onclick="pindah(${hal + 1})">${PANAH_KANAN}</button>`;
+  } else {
+    nav = `<button class="aktif">1</button>`;
+  }
+  document.getElementById("halaman").innerHTML = nav;
 }
 
 function toggleNotif() { document.getElementById("notif").classList.toggle("buka"); }
