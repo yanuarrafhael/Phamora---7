@@ -34,8 +34,7 @@
 
   .layout {
     display: flex;
-    height: calc(100vh / 0.75);
-    min-height: 900px;
+    min-height: calc(100vh / 0.75);
   }
 
   .konten {
@@ -253,10 +252,10 @@
     </div>
 
     <div class="kartu-row">
-      <div class="stat"><div class="judul">Total Obat</div><div class="angka" id="k1">-</div><div class="ket" id="t1">&nbsp;</div></div>
-      <div class="stat"><div class="judul">Stok menipis</div><div class="angka" id="k2">-</div><div class="ket" id="t2">&nbsp;</div></div>
-      <div class="stat"><div class="judul">Mau kedaluwarsa</div><div class="angka" id="k3">-</div><div class="ket" id="t3">&nbsp;</div></div>
-      <div class="stat"><div class="judul">Total Resep</div><div class="angka" id="k4">-</div><div class="ket" id="t4">&nbsp;</div></div>
+      <div class="stat"><div class="judul">Total Obat</div><div class="angka" id="k1">-</div><div class="ket" id="t1"> </div></div>
+      <div class="stat"><div class="judul">Stok menipis</div><div class="angka" id="k2">-</div><div class="ket" id="t2"> </div></div>
+      <div class="stat"><div class="judul">Mau kedaluwarsa</div><div class="angka" id="k3">-</div><div class="ket" id="t3"> </div></div>
+      <div class="stat"><div class="judul">Total Resep</div><div class="angka" id="k4">-</div><div class="ket" id="t4"> </div></div>
     </div>
 
     <div class="tab-row">
@@ -298,7 +297,7 @@
 
 <script>
 const API = "/api";
-const PER_HALAMAN = 8;
+const PER_HALAMAN = 5;
 const NAMA_BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const PANAH_KIRI = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>`;
 const PANAH_KANAN = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>`;
@@ -317,7 +316,12 @@ const LAYAR = {
 };
 
 function aman(v) {
-  return String(v ?? "-").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  return String(v ?? "-")
+    .replace(/&/g, "&" + "amp;")
+    .replace(/</g, "&" + "lt;")
+    .replace(/>/g, "&" + "gt;")
+    .replace(/"/g, "&" + "quot;")
+    .replace(/'/g, "&" + "#39;");
 }
 
 function sel(c) {
@@ -437,7 +441,7 @@ function isiCetak(d) {
   };
 
   document.getElementById("cetak").innerHTML =
-    `<h1>Laporan Bulanan Pharmora</h1><p>Periode: ${periode} &middot; Dicetak: ${tglCetak}</p>` +
+    `<h1>Laporan Bulanan Pharmora</h1><p>Periode: ${periode} · Dicetak: ${tglCetak}</p>` +
     `<div class="ring">` +
       `<div>Obat keluar: <b>${r.obatKeluar}</b> (dari ${r.jumlahResep} resep)</div>` +
       `<div>Pasien dilayani: <b>${r.pasienDilayani}</b></div>` +

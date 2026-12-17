@@ -1,4 +1,4 @@
-.sidebar { width: 349px; background: #006B63; position: relative; flex-shrink: 0; height: 100%; }
+.sidebar { width: 349px; background: #006B63; position: relative; flex-shrink: 0; min-height: calc(100vh / 0.75); align-self: stretch; }
 
 .logo-kotak { margin: 54px 0 0 54px; }
 .logo-kotak img { width: 223px; height: 68px; display: block; object-fit: contain; }
